@@ -1,0 +1,9 @@
+# What `make check` needs beyond Python itself, each at the version it was
+# reviewed at. `make lock` resolves these and everything they need into
+# requirements-check.txt, with the hash of every file, and `make venv` installs
+# exactly that into `.venv`. Change a version here, then run `make lock` and
+# review what it writes.
+flake8==7.5.0
+pytest==9.2.0
+# For the tests that hold the pictures to the tools in design/ that draw them.
+pillow==13.0.0

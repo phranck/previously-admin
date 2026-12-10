@@ -1,0 +1,13 @@
+.DS_Store
+
+# What `make venv` and `npm ci` install, which requirements-check.txt and
+# package-lock.json pin.
+.venv/
+node_modules/
+
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# An index one editing assistant keeps of this tree.
+.serena/
