@@ -4,7 +4,7 @@
     python3 boards.py
 
 There is one drawing each for the Raspberry Pi 4, the Raspberry Pi 5, the
-Compute Module 4 and the Compute Module 5. They go into ../admin/web/parts/ as
+Compute Module 4 and the Compute Module 5. They go into ../web/parts/ as
 board-pi4.svg, board-pi5.svg, board-cm4.svg and board-cm5.svg. Every part sits
 where it sits on the real board, brought onto the grid of pixels the drawing
 is shown at. The processor is the one part drawn larger than it is, so the
@@ -29,9 +29,9 @@ import pathlib
 import re
 
 HERE = pathlib.Path(__file__).parent
-#: Where the drawings go: the folder the admin serves its pictures from, which
+#: Where the drawings go: the folder the backend serves its pictures from, which
 #: build.py also bakes the mockup from.
-PARTS = HERE.parent / "admin" / "web" / "parts"
+PARTS = HERE.parent / "web" / "parts"
 #: NeXT's logo, in its own units of 2400 by 2000.
 NEXT_LOGO = HERE / "next-logo.svg"
 #: The id the logo's group carries in every drawing.
@@ -170,7 +170,7 @@ def traces(drawing, data):
 def hole(drawing, x, y, ring=GOLD):
     """A hole through the board, four pixels across, in a plated ring.
 
-    @param ring - Gold for a mounting hole, the light gray of bare metal for
+    @param ring - Gold for a mounting hole, the light gray of plain metal for
       the smaller ones the Pi 5's cooler is pinned into.
     """
     drawing.add(group(ring, [rect(x + 1, y, 2, 4), rect(x, y + 1, 4, 2)]),

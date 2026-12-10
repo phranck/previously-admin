@@ -1,9 +1,9 @@
 /* Whether the service reads to this browser, and the one sign-in that is put
  * up when it does not.
  *
- * The Python service reads to anybody and wants the password only for a
- * change. The kernel's admin keeps every reading behind a session as well
- * (P059), and refuses one without it with `password.required`. Which of the
+ * One backend reads to anybody and wants the password only for a change.
+ * Another keeps every reading behind a session as well, and refuses one
+ * without it with `password.required`. Which of the
  * two is answering cannot be read off `GET /api/session` beforehand: a browser
  * that is not signed in reads from one and is refused by the other. So the
  * refusal decides, and this is the one place that hears it.

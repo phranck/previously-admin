@@ -12,7 +12,7 @@ import re
 
 import pytest
 
-from conftest import INTERFACE, page_source
+from conftest import INTERFACE, KIT, page_source
 
 #: How the page reaches an element. getElementById is the plain way, and the rest
 #: are this page's own helpers, which take an id and write into it.
@@ -31,12 +31,6 @@ BY_NAME = re.compile(
     r'(?:nx-(?:window|menu|menu-item|tile)\[name="'
     r'|\b(?:theWindow|theMenu)\(\s*"'
     r'|\bmenuEntry\(\s*\w+,\s*")([^"]+)"')
-
-#: What the editor reads off one entry of `offers.kinds`. That group is the one
-#: place a cell takes its label from the service instead of from this page's own
-#: words, because a machine type is named by the emulator. A catalog key such
-#: as `software.kind.disc` has a dot in front of `kind` and is not one of these.
-FROM_A_KIND = re.compile(r"(?<!\.)\bkind\.(\w+)")
 
 #: Which subject each of the editor's groups belongs to, and the subjects the
 #: page offers to choose between. The window shows one subject at a time, so the
@@ -79,8 +73,7 @@ def test_every_event_raised_is_described():
     written by hand beside the code that raises them. An event raised and not
     described reaches its listener as a plain Event with no detail on it, and
     one described and no longer raised is a listener waiting for nothing."""
-    kit = INTERFACE.parent.parent / "design" / "kit"
-    sources = [*sorted(kit.glob("*.js")), INTERFACE / "terminal.js",
+    sources = [*sorted(KIT.glob("*.js")), INTERFACE / "terminal.js",
                *sorted((INTERFACE / "app").glob("*.js"))]
     raised = set()
     for source in sources:
@@ -105,26 +98,12 @@ def test_every_window_and_entry_the_page_reaches_for_exists(page, markup):
 
     Only the ones written out. A name the page builds from a value is whatever
     the service sent, and the one list of those is an application's `opens`,
-    which the test below holds to the markup.
+    which a backend's own tests hold to the markup.
     """
     wanted = {name for name in BY_NAME.findall(page) if "${" not in name}
     have = set(re.findall(r'\bname="([^"]+)"', markup))
 
     assert sorted(wanted - have) == []
-
-
-def test_every_application_opens_a_window_that_is_there(markup):
-    """An application in the tree says which window it opens, and the page opens
-    that one when its icon is double clicked. One naming a window the markup does
-    not hold is an icon that answers with a panel saying it does not exist yet,
-    which is the right answer for an application nobody has built and the wrong
-    one for a typing mistake."""
-    from previously import files
-
-    windows = set(re.findall(r'<nx-window name="([^"]+)"', markup))
-    opens = {application.opens for application in files.APPLICATIONS}
-
-    assert sorted(opens - windows) == []
 
 
 def test_the_entry_about_this_machine_is_written_by_the_page(page, markup):
@@ -138,27 +117,6 @@ def test_the_entry_about_this_machine_is_written_by_the_page(page, markup):
     assert "data-t=" not in entry.group(0)
     assert 'data-t-key="menu.about.key"' in entry.group(0)
     assert 't("menu.about"' in page
-
-
-def test_every_application_opens_its_menu_with_an_entry_about_it(page, markup):
-    """Where NeXTSTEP put Info. The entry carries the application's name in
-    words, so it has no `data-t` and the page writes its sentence, for the same
-    reason as the entry about this machine above."""
-    from previously import files
-
-    menu = markup[markup.index('<nx-menu name="menu"'):]
-    menu = menu[:menu.index("</nx-menu>")]
-    first = {}
-    for entry in re.findall(r"<nx-menu-item\b[^>]*>", menu):
-        owner = re.search(r'\bfor="([^"]+)"', entry)
-        if owner:
-            first.setdefault(owner.group(1), entry)
-
-    for application in files.APPLICATIONS:
-        entry = first.get(application.opens, "")
-        assert 'name="about-app"' in entry, application.name
-        assert "data-t=" not in entry, application.name
-    assert 't("menu.about-app"' in page
 
 
 def test_an_entry_the_page_takes_out_stays_out(page):
@@ -177,19 +135,6 @@ def test_the_page_asks_for_something(page, markup):
     measuring anything at all."""
     assert len(set(BY_ID.findall(page))) > 20
     assert len(set(BY_NAME.findall(page))) > 5
-
-
-def test_the_editor_reads_what_a_machine_type_actually_carries(page):
-    """A cell in the machine type group is labeled with one field of an entry
-    and marked as chosen by another, so an entry carrying neither draws a row of
-    buttons with nothing written in them and nothing chosen."""
-    from previously import machines
-
-    wanted = set(FROM_A_KIND.findall(page))
-    have = set(machines.offers(machines.find("nextcube"))["kinds"][0])
-
-    assert wanted
-    assert sorted(wanted - have) == []
 
 
 def test_every_subject_the_editor_offers_has_groups_to_show(page, markup):
@@ -250,47 +195,6 @@ def test_every_tab_the_installer_offers_has_a_group_to_show(page, markup):
 
     assert offered == {"emulator", "systems"}
     assert offered == in_markup
-
-
-def test_the_installer_holds_no_list_of_systems(page):
-    """What can be installed is decided by what can be fetched, and a second
-    copy of that list in the page is how the two come to disagree. The window
-    draws whatever the service offers, and there are no six of anything in it.
-
-    By identifier, which is what the page would have to hold to name one. A
-    system's name turns up in a comment explaining what comes with the
-    emulator, and a comment is not a copy of anything.
-    """
-    from previously import systems
-
-    for system in systems.CATALOGUE:
-        assert system.identifier not in page, system.identifier
-
-
-#: What the Installer names as a job, which is one table in the page
-#: (`SetupJob` in `app/capabilities.js`) written out one entry per line, and
-#: marked `const` so the checker reads each value as the name it is rather than
-#: as any string.
-A_JOB = re.compile(
-    r"^const SetupJob = (?:/\*\* @type \{const\} \*/ \()?\{(.*?)^\}\)?;", re.M | re.S)
-
-
-def test_the_installer_asks_for_jobs_the_service_knows(page):
-    """A name the service has no job for is refused, and the window would show
-    that refusal rather than doing anything.
-
-    One direction only. Two of the jobs are asked for by a route of their own
-    rather than by name here, because copying a disk is started from the
-    viewer, so the page naming fewer than the service knows is right.
-    """
-    from previously import setup
-
-    table = A_JOB.search(page)
-    assert table
-    asked = set(re.findall(r'"([\w-]+)"', table.group(1)))
-
-    assert asked
-    assert asked <= set(setup.JOBS)
 
 
 #: How a control is put under the system's state, which `app/system.js` holds.
@@ -365,8 +269,8 @@ def test_only_one_thing_decides_what_a_version_reads_as():
 def test_no_window_shows_a_version_of_ours_with_its_build_on_it():
     """Every place a version of this tool reaches the screen goes through that
     one function. The emulator's is not one of ours: `4.3-0wmlive1` is what
-    dpkg calls that package, and cut down it would name a version that does not
-    exist."""
+    the system calls that package, and cut down it would name a version that
+    does not exist."""
     page = page_source()
 
     for reading in ['show("pi-version"', 'show("pi-newest"',

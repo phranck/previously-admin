@@ -17,15 +17,15 @@ import re
 
 import pytest
 
-from conftest import INTERFACE
+from conftest import DESIGN, INTERFACE, KIT
 
 #: The tool, loaded from where it lives rather than installed. It writes
 #: nothing when it is imported.
-DRAWER = INTERFACE.parent.parent / "design" / "edges.py"
+DRAWER = DESIGN / "edges.py"
 
 #: Every stylesheet a person writes: the kit's parts and the application's
 #: own. What build.py writes out of them is the same rules again.
-STYLESHEETS = sorted((INTERFACE.parent.parent / "design" / "kit").glob("*.css")) + [
+STYLESHEETS = sorted((KIT).glob("*.css")) + [
     INTERFACE / "app.css"]
 
 #: A rule's selector and its declarations, innermost braces only, so a rule

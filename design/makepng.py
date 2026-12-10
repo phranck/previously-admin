@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = pathlib.Path(__file__).parent
 #: build.py says why the pictures live there and nowhere else.
-PARTS = HERE.parent / "admin" / "web" / "parts"
+PARTS = HERE.parent / "web" / "parts"
 
 #: What the lettering is set in. Measured against tiff.tiff: mostly pure blue
 #: with darker blues where the strokes thicken.

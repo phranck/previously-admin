@@ -1,6 +1,6 @@
 /**
  * The Raspberry Pi window on a machine with nowhere to look for updates, as
- * the kernel's admin answers for one: a 200 whose `reason` is
+ * a backend answers for one: a 200 whose `reason` is
  * `update.no-source`. The window says so, and nothing polls the route, since
  * the answer would be the same every time.
  */
@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 
 import { answering, json, layThePage, never, settled } from "./page.js";
 
-/** What the kernel answers GET /api/update with where it has no source. */
+/** What a backend answers GET /api/update with where it has no source. */
 const NO_SOURCE = {
   installed: "a939f9a", published: null, newer: false, progress: null,
   reason: "update.no-source",

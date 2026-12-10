@@ -15,12 +15,11 @@ import subprocess
 
 import pytest
 
-from conftest import INTERFACE, LANGUAGES, catalogue
-from previously.server import WEB_ROOT
+from conftest import INTERFACE, LANGUAGES, ROOT, WEB_ROOT, catalogue
 
 #: The builder, loaded from where it lives rather than installed. It writes
 #: nothing when it is imported.
-BUILDER = INTERFACE.parent / "build_web.py"
+BUILDER = ROOT / "build_web.py"
 
 
 @pytest.fixture(scope="module")
@@ -62,11 +61,11 @@ EXACT_VERSION = r"\d+\.\d+\.\d+"
 def test_the_build_runs_the_esbuild_package_json_pins(build):
     """Another esbuild minifies into other bytes, so the build runs the one in
     node_modules, at the exact version package.json names."""
-    manifest = json.loads((INTERFACE.parent / "package.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     pinned = manifest["devDependencies"]["esbuild"]
 
     assert re.fullmatch(EXACT_VERSION, pinned), pinned
-    assert build.ESBUILD == INTERFACE.parent / "node_modules" / ".bin" / "esbuild"
+    assert build.ESBUILD == ROOT / "node_modules" / ".bin" / "esbuild"
     if not build.available("esbuild"):
         pytest.skip("npm ci has not run")
     answer = subprocess.run([build.need("esbuild"), "--version"],
@@ -143,7 +142,7 @@ def test_nothing_served_carries_a_comment_of_ours(built):
     license survives in the stylesheet because it has to. Everything else that
     looked like a comment was a note to ourselves."""
     assert built["index.html"].count("<!--") == 1
-    assert "Built by admin/build_web.py" in built["index.html"]
+    assert "Built by build_web.py" in built["index.html"]
 
     # The kit's own header is the longest comment in the script, so its absence
     # is the whole file's.
@@ -183,7 +182,7 @@ def test_the_library_is_the_release_its_types_come_from(name):
     is upgraded without the other, and the types would then describe a library
     that does not ship. The copy is the package's own file with the line
     naming its map taken off, so that is what it is held to."""
-    packaged = INTERFACE.parent / "node_modules" / VENDORED[name]
+    packaged = ROOT / "node_modules" / VENDORED[name]
     if not packaged.is_file():
         pytest.skip("npm install has not run")
     theirs = re.sub(r"\n?//# sourceMappingURL=\S+\s*$", "",

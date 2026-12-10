@@ -5,7 +5,7 @@
  * item that is drawn again.
  *
  * happy-dom lays nothing out, so where the arrows go, which is by where the
- * items are drawn, is left to `admin/browser/test_choices.py`.
+ * items are drawn, is left to a test in a browser that lays the page out.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";

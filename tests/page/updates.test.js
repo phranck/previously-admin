@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { answering, json, layThePage, settled } from "./page.js";
 
 /** What `holds` is set to for a machine with nowhere to look for updates, as
- *  the kernel's admin answers for one. */
+ *  a backend answers for one. */
 const NO_SOURCE = "no source";
 
 /** What the Pi holds, and every request the page sent, as route and body. */

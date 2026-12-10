@@ -2,7 +2,7 @@
    the front of a spread, and inside it the frame the cover is printed in.
 
    The page cuts them rather than the Pi, because a browser decodes a JPEG and
-   Python's standard library does not. The Pi hands out archive.org's thumbnail
+   a backend need not. The backend hands out archive.org's thumbnail
    as it is, and each cover is cut once per page and kept for every place that
    shows it. */
 

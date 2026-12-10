@@ -3,7 +3,7 @@
  *
  * The service compares the file with its note of what Previously wrote last
  * and answers `written_by_us`. Where that is false, the file was changed by
- * hand or saved from Previous's own dialog behind F12, and the window says
+ * hand or saved from Previous's own settings dialog, and the window says
  * what that means: such a change may not be adjustable here.
  */
 import { test } from "node:test";

@@ -1,5 +1,5 @@
 /**
- * The password panels against the kernel's admin (P059, P132): a claim that
+ * The password panels against a backend that keeps readings behind a session: a claim that
  * needs the code the Pi's screen shows, and a 403 that is not about the
  * password at all.
  */
@@ -11,7 +11,7 @@ import { answering, json, layThePage, settled } from "./page.js";
 /** The code this test's Pi shows on its screen. */
 const CODE = "40712358";
 
-/** What the kernel answers a refusal with. */
+/** What the backend answers a refusal with. */
 const FORBIDDEN = 403;
 
 /** Every body the page sent, by route. */

@@ -1,7 +1,7 @@
 /**
  * The Terminal on a backend that has one and on one that has not, as the
- * status says it in `capabilities`: the kernel's admin answers
- * `{"terminal": false}`, and the Python service `{"terminal": true}`.
+ * status says it in `capabilities`: `{"terminal": false}` or
+ * `{"terminal": true}`.
  *
  * Where there is no terminal, Terminal.app is not among the applications,
  * the window that came back open says so instead of putting up the login
@@ -51,14 +51,15 @@ function statusWith(capabilities) {
   };
 }
 
-/** What the kernel's admin answers: no terminal, and no installer requests. */
-const NATIVE = statusWith({ terminal: false, setup: [] });
+/** What a backend without a terminal answers: no terminal, and no installer
+ *  requests. */
+const WITHOUT_TERMINAL = statusWith({ terminal: false, setup: [] });
 
-/** What the Python service answers: both. */
-const PYTHON = statusWith({ terminal: true, setup: ["install", "update", "remove", "fetch", "forget"] });
+/** What a backend with a terminal answers: both. */
+const WITH_TERMINAL = statusWith({ terminal: true, setup: ["install", "update", "remove", "fetch", "forget"] });
 
 /** What the status says now, which each test sets. */
-let status = NATIVE;
+let status = WITHOUT_TERMINAL;
 
 /** Every address a socket was opened to, in order. */
 const opened = [];
@@ -146,7 +147,7 @@ test("before anything has answered, a window that came back open shows nothing a
 });
 
 test("on a backend without a terminal the window says so, the launcher is gone, and typing opens nothing", async () => {
-  status = NATIVE;
+  status = WITHOUT_TERMINAL;
   await refresh();
 
   assert.deepEqual(written, [t("terminal.unsupported")]);
@@ -161,7 +162,7 @@ test("on a backend without a terminal the window says so, the launcher is gone, 
 });
 
 test("once the backend says it has a terminal, the launcher is back and a login opens the socket", async () => {
-  status = PYTHON;
+  status = WITH_TERMINAL;
   await refresh();
 
   assert.deepEqual(offered(), [GRAB.path, TERMINAL.path]);
@@ -176,7 +177,7 @@ test("once the backend says it has a terminal, the launcher is back and a login 
 });
 
 test("a backend that loses its terminal ends the session and says so in the window", async () => {
-  status = NATIVE;
+  status = WITHOUT_TERMINAL;
   await refresh();
 
   assert.equal(sockets[0].closed, true, "the session stayed open");

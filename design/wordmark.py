@@ -2,13 +2,13 @@
 """Draws the wordmark, the product's name as every place shows it as a mark.
 
 "PREVIOUSLY" in capitals, in Google's Bitcount Grid Single, each letter at a
-weight of its own (issue 786 of the Linux edition): 400 for the P, falling by 20 to
-220 for the Y. The face builds every letter from one dot on a grid, and the
-weight sets how much of its cell the dot fills, so the word thins out from
-left to right. I and O stand in white and each letter further out a little
-darker, as phranck set it on the bare metal kernel's boot screen.
+weight of its own: 400 for the P, falling by 20 to 220 for the Y. The face
+builds every letter from one dot on a grid, and the weight sets how much of its
+cell the dot fills, so the word thins out from left to right. I and O stand in
+white and each letter further out a little darker, as the boot screen of a
+backend sets it.
 
-It writes admin/web/parts/wordmark.svg, the letters as paths, so nothing that
+It writes web/parts/wordmark.svg, the letters as paths, so nothing that
 shows it needs the face. It is drawn one unit to a dot, 59 by 6, and every
 edge of a full dot falls on a whole unit, so at a whole number of pixels to a
 dot the heaviest letter is sharp and the lighter ones are smoothed as the face
@@ -29,12 +29,13 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 HERE = pathlib.Path(__file__).parent
-DESTINATION = HERE.parent / "admin" / "web" / "parts" / "wordmark.svg"
+DESTINATION = HERE.parent / "web" / "parts" / "wordmark.svg"
 
 #: The face as Google publishes it in its fonts repository, at the commit it
 #: was measured at, and what the file has to be. A face arriving over the
 #: network is a file from a machine nobody here owns.
-FACE_URL = ("https://raw.githubusercontent.com/google/fonts/6ce172f74aa355ea43eb964fa4a91570a4d3064d/"
+FACE_URL = ("https://raw.githubusercontent.com/google/fonts/"
+            "6ce172f74aa355ea43eb964fa4a91570a4d3064d/"
             "ofl/bitcountgridsingle/BitcountGridSingle%5BCRSV,ELSH,ELXP,slnt,wght%5D.ttf")
 FACE_SUM = "f28e3429f64e9f27b32c6819a7f7b0d58164cf2716fdb9c3df8a5b35187d41a4"
 
@@ -112,7 +113,7 @@ class PathPen(BasePen):
 
     The face's curves are quadratic, and BasePen hands each one on as the
     cubic that draws it exactly, so the path holds only M, L, C and Z, which
-    the bare metal kernel's build reads as well as a browser does. A segment
+    a backend's own drawing code reads as well as a browser does. A segment
     that does not move is left out: the face's dots carry several.
 
     @param glyphs - The instance's glyph set, which the letters' components
@@ -177,7 +178,8 @@ def drawing(font):
     lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
              'shape-rendering="geometricPrecision">' % (width, CELLS_TALL, width, CELLS_TALL)]
     for index, (letter, gray) in enumerate(zip(WORDMARK, grays())):
-        lines.append('<path fill="#%02x%02x%02x" d="%s"/>' % (gray, gray, gray, letter_path(font, letter, index)))
+        lines.append('<path fill="#%02x%02x%02x" d="%s"/>'
+                     % (gray, gray, gray, letter_path(font, letter, index)))
     lines.append("</svg>")
     return "\n".join(lines) + "\n"
 

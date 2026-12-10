@@ -6,8 +6,7 @@
  *
  * happy-dom does not press a focused button for Return, so whether the browser
  * would is read off the key's event: a panel that takes Return calls
- * `preventDefault()`. `admin/browser/test_panels.py` presses the keys in a real
- * browser.
+ * `preventDefault()`. A test in a real browser presses the keys there.
  *
  * Where typing goes while the panel asks for something typed is measured in
  * WebKit on 28 October 2026: a click on the panel's text moved the focus off

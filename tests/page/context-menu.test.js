@@ -62,7 +62,7 @@ watchTheApplications();
 watchWhatIsOffered();
 wireMachines();
 
-/* A backend with a terminal, as the Python service is, so the Terminal is an
+/* A backend with a terminal, so the Terminal is an
    application the tree offers. */
 heardCapabilities({ capabilities: { terminal: true, setup: ["install", "update", "remove", "fetch", "forget"] } });
 

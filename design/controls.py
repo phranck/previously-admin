@@ -13,20 +13,20 @@ browser puts on a folder. Preferences shows the first of them: its Expert
 module has a switch off and one on, its Mouse module a radio button on and
 one off, and the File Viewer behind it a scroller with its knob and both
 arrows. Those two screens were grabbed with the emulator's own Ctrl+Alt+G on
-next5 on 26 October 2026. Edit's Open panel shows the folder arrow on a plain
+a Raspberry Pi 5 on 26 October 2026. Edit's Open panel shows the folder arrow on a plain
 row and on the chosen one; that screen was grabbed from NeXTSTEP 3.3 on a
 NeXTcube Turbo in the desktop simulator on 1 November 2026, its four grays
 written as the machine has them. Preferences' Display module shows a
 slider's knob, two raised halves with a groove between them, on its
-Automatic Screen Dimmer; that screen was grabbed from NeXTSTEP 3.3 on next4
-through the test build's screenshot on 18 November 2026. All four are at the
+Automatic Screen Dimmer; that screen was grabbed from NeXTSTEP 3.3 on a
+Raspberry Pi 4 through a backend's own screenshot on 18 November 2026. All four are at the
 machine's 1120 by 832.
 
-Each control is cut at its own pixel bounds into ../admin/web/parts/, the
-folder the admin serves its pictures from, gray face and all: the kit lays
+Each control is cut at its own pixel bounds into ../web/parts/, the
+folder the backend serves its pictures from, gray face and all: the kit lays
 them on the same gray, so nothing has to be taken out. Every pixel of a cut
 is put on the nearest of the four grays kit/base.css declares. The grabs
-from the emulator hold them exactly, and the one from the test build, whose
+from the emulator hold them exactly, and the one from the backend, whose
 framebuffer has 16 bits a pixel, holds each a step off in red and blue,
 such as (82, 85, 82) for #555555. The left and right
 arrows are the up arrow turned, because the one scroller in the grabs that
@@ -47,8 +47,8 @@ from edges import palette  # noqa: E402
 #: Where each channel of a gray written as #rrggbb starts: red, green, blue.
 HEX_CHANNELS = (1, 3, 5)
 GRABS = HERE / "grabs"
-#: Where the controls go: beside every other picture the admin serves.
-PARTS = HERE.parent / "admin" / "web" / "parts"
+#: Where the controls go: beside every other picture the backend serves.
+PARTS = HERE.parent / "web" / "parts"
 
 #: Each control, the grab it is cut from, and its bounds as (left, top, right,
 #: bottom), right and bottom exclusive. The switches and radio buttons are 15
@@ -79,13 +79,15 @@ TURNED = {
 def four_grays():
     """@returns list of the four grays kit/base.css declares, each as an
     (r, g, b) tuple, read by edges.palette() from where they are declared."""
-    return [tuple(int(value[start:start + 2], 16) for start in HEX_CHANNELS) for value in palette().values()]
+    return [tuple(int(value[start:start + 2], 16) for start in HEX_CHANNELS)
+            for value in palette().values()]
 
 
 def nearest(pixel, grays):
     """@returns tuple, the one of GRAYS nearest PIXEL, an (r, g, b) tuple, by
     the sum of the squares of its channels' differences."""
-    return min(grays, key=lambda gray: sum((channel - want) ** 2 for channel, want in zip(pixel, gray)))
+    return min(grays, key=lambda gray: sum((channel - want) ** 2
+                                           for channel, want in zip(pixel, gray)))
 
 
 def cut(name):

@@ -9,10 +9,7 @@ look away. Both are refused here, in the interface and in the kit's sources.
 
 import re
 
-from conftest import INTERFACE
-
-#: The kit's sources, which interface/nextstep.js is put together from.
-KIT = INTERFACE.parent.parent / "design" / "kit"
+from conftest import INTERFACE, KIT
 
 #: A documentation comment naming a type, up to the brace the type opens with.
 A_TYPE = re.compile(

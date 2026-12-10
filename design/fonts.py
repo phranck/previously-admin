@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fetches the faces the admin sets its text in, and writes them where it serves them.
+"""Fetches the faces the admin sets its text in, and writes them where they are served from.
 
 Two families, each taken out of its release, checked against its sum and
-written into admin/web/fonts with its license beside it:
+written into web/fonts with its license beside it:
 
 TeX Gyre Heros, Regular and Bold, which the interface is set in. It goes
 there as the release's OpenType files, unchanged.
@@ -25,7 +25,7 @@ import zipfile
 from fontTools.ttLib import TTFont
 
 HERE = pathlib.Path(__file__).parent
-SERVED = HERE.parent / "admin" / "web" / "fonts"
+SERVED = HERE.parent / "web" / "fonts"
 
 #: TeX Gyre Heros's 2.004 release as GUST, who make it, publish it: one archive
 #: holding the OpenType files of every weight and width.

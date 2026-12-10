@@ -17,8 +17,8 @@ esbuild does the minifying, and node reads the catalogs. Stripping comments out
 of JavaScript by hand means knowing where a string ends, where a template
 literal ends and where a regular expression begins, and a mistake in that is a
 page that does not load. Both are needed here and on whatever runs the tests,
-and never on the Pi: what this writes is committed, so a package built from a
-checkout carries the same files as the published one. esbuild is the version
+and never on the machine that serves the page: what this writes is committed,
+so every backend serves the same files from the same tag. esbuild is the version
 package-lock.json pins, out of node_modules (ESBUILD), so every checkout
 writes the same bytes.
 """
@@ -77,9 +77,9 @@ ESBUILD = HERE / "node_modules" / ".bin" / "esbuild"
 #: a machine that lacks it.
 TOOLS = {
     "esbuild": (str(ESBUILD),
-                "npm ci --prefix admin puts the version admin/package-lock.json pins there, "
-                "which the root make web does first"),
-    "node": ("node", "install the version ../.nvmrc names, such as with brew install node"),
+                "npm ci puts the version package-lock.json pins there, "
+                "which make web does first"),
+    "node": ("node", "install the version .nvmrc names, such as with brew install node"),
 }
 
 #: The stylesheets, in the order they cascade.
@@ -96,7 +96,7 @@ VENDOR_SCRIPTS = ("vendor/xterm.js", "vendor/xterm-addon-fit.js")
 #: Where the page says so. Written into the markup rather than left implicit,
 #: because somebody reading the source of a page deserves to know that what
 #: they are looking at was built and where it was built from.
-SAYS = ("<!-- Built by admin/build_web.py from admin/interface/. "
+SAYS = ("<!-- Built by build_web.py from interface/. "
         "The sources are in the repository. -->")
 
 
@@ -183,7 +183,7 @@ def catalogs(bundled):
 
     The script carries English, because `strings.js` imports it, and esbuild
     says so. Every other language is written here, so a browser holds English
-    and the one language it is reading, and the rest stay on the Pi.
+    and the one language it is reading, and the rest stay with the backend.
     """
     node = need("node")
     wanted = [path for path in sorted((SOURCE / CATALOGS).glob("*.js"))
@@ -278,6 +278,8 @@ def build(into=SERVED):
 
 
 def main():
+    """Builds into the directory `--into` names, `web/` by default, and says
+    what it wrote and how large each file is."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--into", default=str(SERVED),
                         help="where the browser's files go")

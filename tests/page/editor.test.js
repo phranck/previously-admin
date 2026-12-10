@@ -99,8 +99,8 @@ const NAME = "Mine";
 /** The status a service answers with where it cannot do what it was asked. */
 const SERVICE_UNAVAILABLE = 503;
 
-/** The status the service refuses a save with (`_save_configuration` in
- *  `admin/previously/server.py`). */
+/** The status the service refuses a save with where the file changed under
+ *  it. */
 const CONFLICT = 409;
 
 /** Why the service kept a configuration, which the page says as
@@ -126,8 +126,7 @@ const system = await import("../../interface/app/system.js");
 const { heardCapabilities } = await import("../../interface/app/capabilities.js");
 
 /**
- * What the status says the backend offers, as the kernel's admin and the
- * Python service differ in it.
+ * What the status says the backend offers, as two backends differ in it.
  * @param {boolean} rom - Whether the backend has the bundled ROM.
  * @returns {{capabilities: object}} The member as /api/status carries it.
  */

@@ -23,8 +23,8 @@
 }
 
 /* Where the keyboard is, in a list that takes the arrow keys itself while it
-   has the focus, as the lists of the F12 menu's mockup do, having no pointer
-   to rely on: the kit's black ring around the list. */
+   has the focus, as a list does that has no pointer to rely on: the kit's
+   black ring around the list. */
 .options:focus-visible { outline: var(--focus-ring) solid var(--black); outline-offset: var(--focus-gap); }
 
 /* Where the keyboard is, in a list whose rows take it one at a time, as the

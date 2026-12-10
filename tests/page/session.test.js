@@ -1,6 +1,5 @@
 /**
- * A service that keeps every reading behind a session, as the kernel's admin
- * does (P059). The page has to ask for the password once and stop asking the
+ * A service that keeps every reading behind a session. The page has to ask for the password once and stop asking the
  * service until a session exists, rather than polling into the same refusal
  * every few seconds and never saying why.
  *
@@ -13,7 +12,7 @@ import assert from "node:assert/strict";
 import { startThePage } from "./boot.js";
 import { json, never, settled } from "./served.js";
 
-/** What the kernel answers a reading without a session with. */
+/** What the backend answers a reading without a session with. */
 const REFUSED_STATUS = 403;
 const REFUSED = { ok: false, reason: "password.required" };
 

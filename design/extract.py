@@ -13,7 +13,7 @@ running system at their own pixel bounds.
 
     python3 extract.py ~/nextstep/NS33_2GB.dd screenshot.png
 
-They go into ../admin/web/parts/, which is where the admin serves them from.
+They go into ../web/parts/, which is where the backend serves them from.
 Afterwards run build.py, which puts them into the mockup from there.
 """
 
@@ -30,7 +30,7 @@ from ufs import UFS
 
 HERE = pathlib.Path(__file__).parent
 #: build.py says why the pictures live there and nowhere else.
-PARTS = HERE.parent / "admin" / "web" / "parts"
+PARTS = HERE.parent / "web" / "parts"
 
 # Where the filesystem starts inside the image. A NeXT disk opens with a dlV3
 # label, so the superblock is not at the front.
@@ -130,8 +130,8 @@ ICONS = {
     "hilite": ("hilite", "the white a selected icon sits on"),
 }
 
-#: Where the sounds go: beside the pictures in the folder the admin serves.
-SOUND_PARTS = HERE.parent / "admin" / "web" / "sounds"
+#: Where the sounds go: beside the pictures in the folder the backend serves.
+SOUND_PARTS = HERE.parent / "web" / "sounds"
 
 # Which sounds to take, and what each is called here. Preferences' Sound module
 # offered the sounds in /NextLibrary/Sounds as the system beep; its own default,

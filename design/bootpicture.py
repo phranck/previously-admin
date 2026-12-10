@@ -13,7 +13,7 @@ file appears as next_screen_NNN.png in the directory the emulator's
 configuration names for its printer, which is ~/.cache/previously on a Pi that
 Previously set up.
 
-    python3 bootpicture.py next_screen_021.png ../admin/web/parts/nextstation.png
+    python3 bootpicture.py next_screen_021.png ../web/parts/nextstation.png
 
 Nothing here is measured against one particular screenshot: the panel is found
 by its own gray and the picture by the gap that separates it from the text, so

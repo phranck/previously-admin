@@ -1,15 +1,14 @@
 // What the service answers, one type per route of its JSON API.
 //
-// The service is admin/previously/server.py, and every JSON body it sends goes
-// through `Handler._json`. Each type below names the route and the Python
-// function that builds the body.
+// Every backend that serves this interface answers with these bodies. Each
+// type below names the route it is the answer of.
 //
 // A GET is read by `ask` in interface/app/service.js, which hands over the body
 // of a 2xx answer only. A POST is read by `tell`, which hands over the body of
 // every answer whatever its status, so each POST type below is the union of
 // every body that route can send, refusals included.
 //
-// Where the Python code draws a value from a table of its own, such as the
+// Where the backend draws a value from a table of its own, such as the
 // steps of a job or the names of the systems, the value is a `string` here: the
 // interface reads it as a key into its catalogs and never decides anything by
 // it, and a copy of the table would be a second list to keep in step. Only a
@@ -40,8 +39,8 @@ export type BoardAction = "reboot" | "poweroff";
 /** Which DSP, as machines.DSPS. The editor keys its notes by these. */
 export type DspKind = "none" | "plain" | "with-rom";
 
-/** Which case a machine stands in, from config.enclosure, which answers "cube"
- *  for a type it does not know. The pictures are keyed by these. */
+/** Which case a machine stands in, "cube" for a type the backend does not
+ *  know. The pictures are keyed by these. */
 export type Enclosure = "cube" | "station";
 
 /* -- what happened, as a name and the values that fill it ------------------ */
@@ -173,8 +172,8 @@ export interface ToldValues {
   "lookup.unreachable": { detail: string };
   "lookup.unreadable": {};
 
-  // downloads.Downloads.start, the download it runs, and
-  // Handler._download_software. `name` is the entry's name.
+  // A download of the software catalog, as it starts and as it ends. `name`
+  // is the entry's name.
   "download.started": { name: string };
   "download.finished": { name: string };
   "download.not-a-disc": { name: string };
@@ -205,7 +204,7 @@ export interface ToldValues {
   "setup.no-room-until-restart": { free: number; needed: number; back: number; name: string };
   /** `free` and `needed` are bytes. */
   "setup.no-room": { free: number; needed: number; name: string };
-  /** `version` is "?" where dpkg knows none. */
+  /** `version` is "?" where the system knows none. */
   "setup.tool-is-current": { version: string };
   "setup.no-package-to-install": {};
   "setup.cannot-ask-about-releases": {};
@@ -228,9 +227,8 @@ export interface ToldValues {
   /** `error` is the OSError's text. */
   "setup.file-error": { error: string };
 
-  // what the kernel's admin answers with, from the `kReason` constants in
-  // interface/admin-*/ of the fork. Only `machine.set-for-next-start` carries
-  // values.
+  // what a backend that keeps every reading behind a session answers with.
+  // Only `machine.set-for-next-start` carries values.
   "request.another-host": {};
   "request.another-origin": {};
   "request.too-large": {};
@@ -248,7 +246,7 @@ export interface ToldValues {
   "stream.too-many": {};
   "server.busy": {};
   "server.error": {};
-  /** The kernel's answer to POST /api/machine, which writes previous.cfg for
+  /** A backend's answer to POST /api/machine where it writes previous.cfg for
    *  the next start rather than restarting the emulator. `machine` is the
    *  chosen machine's name, `lines` how many lines of previous.cfg changed. */
   "machine.set-for-next-start": { machine: string; lines: number };
@@ -295,8 +293,8 @@ export interface Refusal {
 /* -- the machine the emulator is set to ------------------------------------ */
 
 /**
- * What a machine is, from config.describe. Built from the running machine's
- * previous.cfg in /api/status, and from machines.settings_for in /api/files
+ * What a machine is. Built from the running machine's
+ * previous.cfg in /api/status, and from the saved settings in /api/files
  * and /api/machine/settled.
  */
 export interface MachineDescription {
@@ -334,8 +332,8 @@ export interface MachineDescription {
  *  a description or as an entry of the tree, where `kind` reads "machine". */
 export type MachineFacts = Omit<MachineDescription, "kind"> & { kind: number | "machine" };
 
-/** The running machine as /api/status describes it: config.read with
- *  `catalogue` added by Handler._status. */
+/** The running machine as /api/status describes it, with `catalogue`
+ *  added. */
 export interface StatusConfiguration extends MachineDescription {
   /** The name of the disk image the machine boots, without its folder, or
    *  null where no slot holds an inserted disk. */
@@ -345,7 +343,7 @@ export interface StatusConfiguration extends MachineDescription {
   catalogue: string | null;
 }
 
-/** What previous.cfg says about itself, from config.file_state. */
+/** What previous.cfg says about itself. */
 export interface ConfigurationFile {
   /** When the file was last written, as a Unix timestamp with a fraction, or
    *  null where it cannot be read. */
@@ -357,9 +355,9 @@ export interface ConfigurationFile {
   written_by_us: boolean;
 }
 
-/** Whether this machine has been set up, from Handler._ready. */
+/** Whether this machine has been set up. */
 export interface Readiness {
-  /** Whether dpkg has the emulator's package in place. */
+  /** Whether the emulator's package is in place. */
   emulator: boolean;
   /** Whether any system's disk is on the card. */
   system: boolean;
@@ -370,12 +368,11 @@ export interface Readiness {
 }
 
 /**
- * What the backend answering offers the page, from server.CAPABILITIES, which
- * has the Terminal, takes every job and has neither the software catalog nor
- * the bundled NeXTdimension ROM, and from `Capabilities` in
- * interface/admin-frame/ of the kernel's admin, which reads each from the
- * routes it registers: no Terminal, the catalog, the ROM, and `fetch` alone
- * where its POST /api/setup is there. The page offers the Terminal, the
+ * What the backend answering offers the page. One backend has the Terminal,
+ * takes every job and has neither the software catalog nor the bundled
+ * NeXTdimension ROM; another reads each from the routes it registers: no
+ * Terminal, the catalog, the ROM, and `fetch` alone where its POST /api/setup
+ * is there. The page offers the Terminal, the
  * catalog, the ROM and each of the Installer's requests only where these say
  * so (interface/app/capabilities.js).
  */
@@ -399,7 +396,7 @@ export interface Capabilities {
 }
 
 /** One configuration in the shape the file of saved ones holds it and
- *  /api/machine/save takes it, from saved.as_values. */
+ *  /api/machine/save takes it. */
 export interface SavedConfiguration {
   /** The machine type. */
   kind: number;
@@ -422,7 +419,7 @@ export interface SavedConfiguration {
   printer: boolean;
 }
 
-/** What may be chosen beside a machine, from machines.offers. */
+/** What may be chosen beside a machine. */
 export interface Offers {
   /** The three machine types with the model each is. */
   kinds: { kind: number; model: string }[];
@@ -456,7 +453,7 @@ export interface Offers {
 
 /* -- the privileged helper's record -------------------------------------- */
 
-/** How far through something long one step is, from setup.Work.through.
+/** How far through something long one step is.
  *  `done` can be negative while an archive unpacks, since it is what is
  *  written minus the archive's size. `of` is 0 where nobody knows the total. */
 export interface ProgressPart {
@@ -494,7 +491,7 @@ export type StepFailure = { step: string } & Told<
   | "setup.file-error"
 >;
 
-/** Why a request was refused before its first step, from setup.main. It names
+/** Why a request was refused before its first step. It names
  *  no step. */
 export type RequestFailure = Told<
   | "setup.no-such-job"
@@ -504,7 +501,7 @@ export type RequestFailure = Told<
   | "setup.no-owner"
 >;
 
-/** What every record carries, from setup.Work.reading. */
+/** What every record carries. */
 export interface ProgressCommon {
   /** The job, one of setup.JOBS, or "?" where the request named none the
    *  helper knows. */
@@ -546,19 +543,19 @@ export type SetupProgress = ProgressCommon &
     | { finished_at: number; ok: false; failed: RequestFailure; step: null; part: null }
   );
 
-/** The emulator's package, from setup.emulator. */
+/** The emulator's package. */
 export interface EmulatorPackage {
   here: boolean;
-  /** What dpkg has in place, or null. */
+  /** What is in place, or null. */
   version: string | null;
-  /** What apt would install now, or null. */
+  /** What the system would install now, or null. */
   newest: string | null;
-  /** Whether `newest` is later than `version` by dpkg's ordering. False where
+  /** Whether `newest` is later than `version` by the system's ordering. False where
    *  either is null. */
   newer: boolean;
 }
 
-/** One system the Installer offers, from Handler._setup. */
+/** One system the Installer offers. */
 export interface SystemOffer {
   /** Its identifier, such as "nextstep-3.3". */
   identifier: string;
@@ -576,7 +573,7 @@ export interface SystemOffer {
 
 /* -- the File Viewer's tree ---------------------------------------------- */
 
-/** A folder of the tree, from files._folder. */
+/** A folder of the tree. */
 export interface Folder<Entry> {
   name: string;
   /** "folder", and "home" for the root. */
@@ -605,7 +602,7 @@ export interface ApplicationEntry {
   version: string;
 }
 
-/** A system's disk on the card, from files._disk. */
+/** A system's disk on the card. */
 export interface DiskEntry {
   /** The system's identifier, which /api/disk takes as `disk`. */
   id: string;
@@ -620,7 +617,7 @@ export interface DiskEntry {
   bytes: number;
 }
 
-/** A copy of a disk, from files._backups. */
+/** A copy of a disk. */
 export interface BackupEntry {
   /** The file's own name, which /api/disk/restore takes as `backup`. */
   id: string;
@@ -652,7 +649,7 @@ export interface DiscEntry {
   bytes: number;
 }
 
-/** A file in the Pictures folder, from files.pictures. Every regular file in
+/** A file in the Pictures folder. Every regular file in
  *  that folder is listed with this kind, a picture or not. */
 export interface PictureEntry {
   name: string;
@@ -666,7 +663,7 @@ export interface PictureEntry {
 }
 
 /**
- * A configuration in /Machines, from files._machine: the machine as
+ * A configuration in /Machines: the machine as
  * config.describe describes it, with `kind` written over by "machine". It
  * carries no `icon`; the viewer draws it from `enclosure`.
  */
@@ -682,7 +679,7 @@ export type MachineEntry = Omit<MachineDescription, "kind"> & {
   configuration: SavedConfiguration;
 };
 
-/** One entry of the software catalog, from software.described. Name, version
+/** One entry of the software catalog. Name, version
  *  and description are the catalog's own and are shown as they are. */
 export interface SoftwarePackage {
   /** What a request names it by, such as "nextstep-3.3-developer". */
@@ -716,7 +713,7 @@ export interface SoftwarePackage {
    *  address that is no download from archive.org. */
   page: string;
   /** Where the page gets that cover from the Pi, with a stamp of its address,
-   *  or null where it has none, from software.picture_of. */
+   *  or null where it has none. */
   picture: string | null;
 }
 
@@ -752,7 +749,7 @@ export type TreeEntry =
 /* -- GET routes ------------------------------------------------------------ */
 
 /**
- * GET /api/status, from Handler._status. The same body is spread into the
+ * GET /api/status. The same body is spread into the
  * answers of the operations that change the machine.
  *
  * `configuration` and `error` go together: either the file was read, or it
@@ -768,19 +765,20 @@ export type StatusAnswer = {
   /** How long the emulator has been running, in seconds, and null while it
    *  is not running. */
   uptime_seconds: number | null;
-  /** What the kernel calls the boot the board is running, a new one at every
+  /** What the backend calls the boot the board is running, a new one at every
    *  start, and null where it will not say. */
   boot: string | null;
-  /** What the kernel says the board is about to do: `restart` from the moment
+  /** What the backend says the board is about to do: `restart` from the moment
    *  a restart is certain, `off` for a switching off, each until the board
-   *  goes down or the kernel takes the request back, and null while neither
-   *  is under way. Absent from the Python service, which the page reads as
+   *  goes down or the backend takes the request back, and null while neither
+   *  is under way. Absent from a backend that does not announce it, which the
+   *  page reads as
    *  null. A value the page does not know announces nothing either
    *  (`ANNOUNCED` in interface/app/system.js). */
   power?: "restart" | "off" | null;
   file: ConfigurationFile;
   ready: Readiness;
-  /** What the backend offers. Absent from an older Python service, which
+  /** What the backend offers. Absent from an older backend, which
    *  offers both, so the page reads an answer without it as offering both
    *  (`WITHOUT_THE_MEMBER` in interface/app/capabilities.js). */
   capabilities?: Capabilities;
@@ -793,7 +791,7 @@ export type StatusAnswer = {
     }
 );
 
-/** The board's memory, from pi.memory. Shared by /api/pi and /api/activity. */
+/** The board's memory. Shared by /api/pi and /api/activity. */
 export interface MemoryReading {
   /** MemTotal in megabytes. */
   total_mb: number;
@@ -801,7 +799,7 @@ export interface MemoryReading {
   available_mb: number;
 }
 
-/** The sound as the Linux service reads it: the card with a stream open, or
+/** The sound as a backend reads it from the sound cards: the card with a stream open, or
  *  the first card. */
 export interface CardSound {
   /** The card's full name from /proc/asound/cards, or its short id where that
@@ -811,12 +809,13 @@ export interface CardSound {
   playing: boolean;
 }
 
-/** The sound as the kernel keeps it: the one output it plays on now. */
+/** The sound as a backend keeps it that plays on one output: the one it plays
+ *  on now. */
 export interface OutputSound {
   /** `usb` for a USB sound device, `hdmi` for one of the board's HDMI outputs,
    *  `jack` for the headphone jack, and `none` where nothing plays. */
   output: "usb" | "hdmi" | "jack" | "none";
-  /** What the kernel's log calls that output: the device's product name for
+  /** What the backend's log calls that output: the device's product name for
    *  `usb`, `HDMI0` or `HDMI1` for `hdmi`, `Headphone jack` for `jack`, and an
    *  empty string for `none`. */
   name: string;
@@ -849,8 +848,8 @@ export interface PiAnswer {
   } | null;
   /** The voltage the board is supplied with, in volts, as a Raspberry Pi 5's
    *  PMIC measures it (`vcgencmd pmic_read_adc EXT5V_V`). Null on a board
-   *  that cannot measure it, such as the Pi 4, and absent from the Linux
-   *  service, which does not read it. */
+   *  that cannot measure it, such as the Pi 4, and absent from a backend that
+   *  does not read it. */
   supply_v?: number | null;
   /** From `ps`, null where the emulator is not running. */
   emulator: {
@@ -867,9 +866,8 @@ export interface PiAnswer {
     /** Unix timestamp in whole seconds. */
     last: number;
   } | null;
-  /** Where the sound goes: a card from the Linux service, or an output from
-   *  the kernel. Null where the Linux service finds no card, or where the
-   *  kernel answering reports no sound. */
+  /** Where the sound goes: a card, or an output, as the backend answering
+   *  keeps it. Null where the backend finds no card or reports no sound. */
   sound: CardSound | OutputSound | null;
   /** The root file system. */
   disk: {
@@ -892,7 +890,7 @@ export interface EmulatorCost {
   uptime_seconds: number | null;
 }
 
-/** GET /api/activity, from activity.readings. Every figure is a difference
+/** GET /api/activity. Every figure is a difference
  *  between two samples, so the first answer after a pause carries null where
  *  a figure needs one. */
 export interface ActivityAnswer {
@@ -900,7 +898,7 @@ export interface ActivityAnswer {
   model: string | null;
   /** The service's name for the board, as PiAnswer carries it. */
   board: string | null;
-  /** Per cent busy per core, in the kernel's order, one decimal; null where
+  /** Per cent busy per core, in the backend's order, one decimal; null where
    *  there is no earlier sample or /proc/stat cannot be read. */
   cores: number[] | null;
   /** From /proc/loadavg. */
@@ -915,7 +913,7 @@ export interface ActivityAnswer {
   emulator: EmulatorCost | null;
 }
 
-/** GET /api/files, from files.tree: the root folder, which holds Apps, Disks
+/** GET /api/files: the root folder, which holds Apps, Disks
  *  where there is one, Discs where there is one, Documents, Machines, and
  *  Software where the catalog offers anything for the booted system. */
 export type FilesAnswer = Folder<TreeEntry>;
@@ -942,7 +940,7 @@ export interface DimensionRomAnswer {
   present: boolean;
 }
 
-/** GET /api/machine/settled, from Handler._settled_configuration. */
+/** GET /api/machine/settled. */
 export interface SettledAnswer {
   /** The settled machine as /api/machine/save takes it. */
   configuration: SavedConfiguration;
@@ -963,7 +961,7 @@ export interface SessionAnswer {
   largest: number;
 }
 
-/** GET /api/setup, from Handler._setup. */
+/** GET /api/setup. */
 export interface SetupAnswer {
   /** All six, in systems.CATALOGUE's order. */
   systems: SystemOffer[];
@@ -978,11 +976,11 @@ export interface SetupAnswer {
    *  does not hold a JSON object. */
   progress: SetupProgress | null;
   /** What the backend offers, as the status says it. Absent from an older
-   *  Python service, which offers both. */
+   *  backend, which offers both. */
   capabilities?: Capabilities;
 }
 
-/** GET /api/software, from Handler._software. */
+/** GET /api/software. */
 export interface SoftwareAnswer {
   /** The identifier of the system the machine boots, or null where it boots
    *  none of those on the card. */
@@ -1005,7 +1003,7 @@ export interface SoftwareAnswer {
   room: number | null;
 }
 
-/** What one download is doing, from downloads.Downloads.state. */
+/** What one download is doing. */
 export interface DownloadState {
   /** The identifier of the entry it is for. */
   entry: string;
@@ -1032,21 +1030,21 @@ export type SoftwareListed = SoftwarePackage & {
   downloaded: boolean;
 };
 
-/** GET /api/update, from Handler._update. */
+/** GET /api/update. */
 export interface UpdateAnswer {
-  /** What dpkg has of this tool, build included, or null. */
+  /** What is installed of this tool, build included, or null. */
   installed: string | null;
   /** The newest published release, or null until GitHub has answered once. */
   published: string | null;
-  /** Whether `published` is later than `installed` by dpkg's ordering. */
+  /** Whether `published` is later than `installed` by the system's ordering. */
   newer: boolean;
   /** The helper's record, only where its job is this tool's update. */
   progress: SetupProgress | null;
 }
 
-/** GET /api/update as it is read: the same fields, and from the kernel's
- *  admin `reason` `update.no-source` where it has nowhere to look for a
- *  release. Absent otherwise, and always from the Python service. Apart from
+/** GET /api/update as it is read: the same fields, and a `reason`
+ *  `update.no-source` from a backend that has nowhere to look for a release.
+ *  Absent otherwise. Apart from
  *  UpdateAnswer because the POST's answer carries a `reason` of its own. */
 export interface UpdateReading extends UpdateAnswer {
   reason?: "update.no-source";
@@ -1087,7 +1085,7 @@ export interface UpdatesChosenAnswer extends UpdatesAnswer {
 }
 
 /** One entry of the release list: a release, or neighbors whose notes open
- *  with the same paragraph, from release.runs. */
+ *  with the same paragraph. */
 export interface ReleaseRun {
   /** The oldest release the entry stands for. */
   first: string;
@@ -1095,7 +1093,7 @@ export interface ReleaseRun {
   last: string;
 }
 
-/** GET /api/update/notes, from Handler._release_notes. */
+/** GET /api/update/notes. */
 export interface ReleaseNotesAnswer {
   /** The release whose notes these are, or null where no release is known
    *  yet. */
@@ -1105,7 +1103,7 @@ export interface ReleaseNotesAnswer {
   notes: string;
   /** Every entry, newest first, and empty until a list has come back. */
   versions: ReleaseRun[];
-  /** What dpkg has of this tool, build included, or null. */
+  /** What is installed of this tool, build included, or null. */
   installed: string | null;
   /** The releases newer than `installed`, newest first, and empty where
    *  nothing is or nothing is installed. */
@@ -1160,9 +1158,9 @@ export type ChangeFailed =
   | "rollback.back-as-before"
   | "rollback.nothing-runs";
 
-/** POST /api/machine, from change.to_machine, and from the kernel's admin,
- *  which answers `machine.set-for-next-start` where Python answers
- *  `machine.running`. */
+/** POST /api/machine. A backend that restarts the emulator answers
+ *  `machine.running`, and one that writes previous.cfg for the next start
+ *  answers `machine.set-for-next-start`. */
 export type MachineAnswer =
   | (Outcome<
       "machine.running" | "machine.set-for-next-start" | "machine.was-already-set",
@@ -1171,19 +1169,19 @@ export type MachineAnswer =
       StatusAnswer)
   | Refusal;
 
-/** POST /api/disk, from change.to_disk. */
+/** POST /api/disk. */
 export type DiskAnswer =
   | (Outcome<"disk.booting" | "disk.was-already-set", "disk.no-such" | "disk.not-here" | ChangeFailed> &
       StatusAnswer)
   | Refusal;
 
-/** POST /api/disc, from change.to_disc. */
+/** POST /api/disc. */
 export type DiscAnswer =
   | (Outcome<"disc.inserted" | "disc.was-already-in", "disc.no-such" | "disc.no-free-slot" | ChangeFailed> &
       StatusAnswer)
   | Refusal;
 
-/** POST /api/disc/eject, from change.eject_disc. */
+/** POST /api/disc/eject. */
 export type DiscEjectAnswer =
   | (Outcome<
       "disc.ejected" | "disc.was-already-out",
@@ -1200,29 +1198,29 @@ export type NameRefused =
   | "saved.name-has-a-control-character"
   | "saved.name-taken";
 
-/** POST /api/machine/save, from saved.save. No status rides along. */
+/** POST /api/machine/save. No status rides along. */
 export type SaveAnswer =
   | Outcome<"saved.kept", "saved.not-readable" | "saved.no-such" | NameRefused | "saved.could-not-write">
   | Refusal;
 
-/** POST /api/machine/rename, from saved.rename. */
+/** POST /api/machine/rename. */
 export type RenameAnswer =
   | Outcome<"saved.renamed", "saved.not-readable" | "saved.no-such" | NameRefused | "saved.could-not-write">
   | Refusal;
 
-/** POST /api/machine/remove, from saved.remove. */
+/** POST /api/machine/remove. */
 export type RemoveAnswer =
   | Outcome<"saved.removed", "saved.not-readable" | "saved.no-such" | "saved.could-not-write">
   | Refusal;
 
-/** POST /api/disk/backup and POST /api/disk/restore, from Handler._copy_a_disk,
+/** POST /api/disk/backup and POST /api/disk/restore,
  *  with /api/setup's body beside the outcome. */
 export type CopyAnswer =
   | (Outcome<"setup.asked", "setup.no-such-system" | "setup.one-at-a-time" | "setup.request-refused"> &
       SetupAnswer)
   | Refusal;
 
-/** POST /api/setup, from Handler._ask_to_set_up, with /api/setup's body beside
+/** POST /api/setup, with /api/setup's body beside
  *  the outcome. */
 export type SetupRequestAnswer =
   | (Outcome<
@@ -1238,13 +1236,13 @@ export type SetupRequestAnswer =
       SetupAnswer)
   | Refusal;
 
-/** POST /api/update, from Handler._ask_to_update, with /api/update's body
+/** POST /api/update, with /api/update's body
  *  beside the outcome. */
 export type UpdateRequestAnswer =
   | (Outcome<"setup.asked", "setup.one-at-a-time" | "setup.request-refused"> & UpdateAnswer)
   | Refusal;
 
-/** POST /api/software, from Handler._keep_software, with /api/software's body
+/** POST /api/software, with /api/software's body
  *  beside the outcome. */
 export type SoftwareSaveAnswer =
   | (Outcome<
@@ -1259,19 +1257,19 @@ export type SoftwareSaveAnswer =
       SoftwareAnswer)
   | Refusal;
 
-/** POST /api/software/remove, from Handler._change_software. */
+/** POST /api/software/remove. */
 export type SoftwareRemoveAnswer =
   | (Outcome<"software.removed", "software.not-readable" | "software.no-such" | "software.could-not-write"> &
       SoftwareAnswer)
   | Refusal;
 
-/** POST /api/software/restore, from Handler._change_software. */
+/** POST /api/software/restore. */
 export type SoftwareRestoreAnswer =
   | (Outcome<"software.restored", "software.not-readable" | "software.not-shipped" | "software.could-not-write"> &
       SoftwareAnswer)
   | Refusal;
 
-/** POST /api/software/download, from Handler._download_software. */
+/** POST /api/software/download. */
 export type SoftwareDownloadAnswer =
   | (Outcome<
       "download.started",
@@ -1297,7 +1295,7 @@ export interface LookupFile {
   address: string;
 }
 
-/** POST /api/software/lookup, from Handler._look_up_software. */
+/** POST /api/software/lookup. */
 export type LookupAnswer =
   | Outcome<
       "lookup.found" | "lookup.choose",
@@ -1312,7 +1310,7 @@ export type LookupAnswer =
     >
   | Refusal;
 
-/** POST /api/picture/delete, from Handler._delete_picture: 200 with true where
+/** POST /api/picture/delete: 200 with true where
  *  the picture went, 404 with false otherwise. */
 export type PictureDeleteAnswer = { ok: boolean } | Refusal;
 

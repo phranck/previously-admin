@@ -47,7 +47,7 @@ let switchedOff = false;
 /** What this page has set going and is waiting for, or null. An operation
  *  that lasts until the board is back carries the boot it was started on.
  *  `announced` is true for one the page started on its own reading of the
- *  status, because the kernel said the board is about to restart or switch
+ *  status, because the backend said the board is about to restart or switch
  *  off or because contact was lost while the NeXT stood switched off, and
  *  false for one started from this page. A status from the boot it was
  *  started on that announces nothing ends one that was announced.
@@ -63,7 +63,7 @@ let boot = null;
  *  can make, by its value, as catalog keys. They are the words the Raspberry
  *  Pi window's own two buttons start their operations with (`board.js`), so a
  *  restart reads the same whoever asked for it. `null`, or no member at all as
- *  the Python service sends it, announces nothing.
+ *  a backend that does not announce sends it, announces nothing.
  *  @type {Record<string, string>} */
 const ANNOUNCED = {
   restart: "busy.board-restart",
@@ -171,7 +171,7 @@ const refused = new Map();
  * A status whose `power` announces a restart or a switching off starts the
  * operation for it, where nothing is under way, as the Raspberry Pi window's
  * own button would. A status from the same boot that announces nothing ends
- * an operation started that way, because the kernel took the request back.
+ * an operation started that way, because the backend took the request back.
  *
  * A lost contact after a status that showed the NeXT switched off starts the
  * operation for a restart or a switching off of the board, where nothing is

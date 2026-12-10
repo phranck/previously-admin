@@ -13,23 +13,15 @@ import re
 
 import pytest
 
-from conftest import INTERFACE, LANGUAGES, catalogue, page_source
+from conftest import INTERFACE, LANGUAGES, ROOT, catalogue, page_source
 
 #: What fills a place in a sentence, such as `{machine}`.
 PLACE = re.compile(r"\{(\w+)\}")
 
 #: A string asked for by its own name, so `t("info.disk")`. What is built from
-#: a value at the moment of asking is caught by the tests further down, which
+#: a value at the moment of asking is caught by each backend's own tests, which
 #: come at it from the service's side.
 LOOKUP = re.compile(r'\bt\(\s*"([^"]+)"')
-
-#: How the service names what happened, one per answer it can give.
-TOLD = re.compile(r'told\(\s*"([^"]+)"')
-
-#: Which sentence the editor shows under the machine type group, by the number
-#: Previous gives each type. The page keeps that table by hand, so it is read
-#: here rather than derived.
-KIND_NOTES = re.compile(r'^  (\d+): "(editor\.machine\.note\.[\w-]+)",$', re.M)
 
 
 @pytest.fixture(scope="module")
@@ -122,75 +114,13 @@ def test_every_answer_built_from_a_value_is_built_in_the_page(english):
         assert finished or f"told.{reason}" in english, reason
 
 
-def test_every_answer_the_service_can_give_has_a_sentence(english):
-    """The service sends a name for what happened. A name nothing can say is a
-    name that reaches the screen as it is."""
-    service = ""
-    for name in ["kiosk.py", "change.py", "saved.py", "server.py", "setup.py"]:
-        service += (INTERFACE.parent / "previously" / name).read_text(encoding="utf-8")
-
-    for reason in sorted(set(TOLD.findall(service))):
-        key = f"told.{reason}"
-        assert key in english or any(other.startswith(key + ".") for other in english), key
-
-
-def test_every_setting_the_editor_offers_has_a_sentence(english):
-    """The note under a group is the sentence for what is chosen there, keyed
-    by the value, so a value the service can offer and the catalog cannot
-    speak about shows its key on the screen. The values come from the service's
-    own tables, so a clock or a size added there arrives with its sentence or
-    fails here."""
-    from previously import machines
-
-    offered = machines.offers(machines.find("nextcube"))
-    page = page_source()
-    kinds = {int(kind): key for kind, key in KIND_NOTES.findall(page)}
-
-    assert set(kinds) == {entry["kind"] for entry in offered["kinds"]}
-
-    wanted = set(kinds.values())
-    for mhz in machines.CLOCKS + (machines.NITRO_MHZ,):
-        wanted.add(f"editor.clock.note.{mhz}")
-    totals = set(machines.TURBO_MEMORY) | set(machines.CUBE_MEMORY) | set(machines.NARROW_MEMORY)
-    for total in totals:
-        wanted.add(f"editor.memory.note.{total}")
-    for dsp in machines.DSPS:
-        wanted.add(f"editor.dsp.note.{dsp}")
-    for kilobytes in machines.DSP_MEMORIES:
-        wanted.add(f"editor.dsp-memory.note.{kilobytes}")
-    for megabytes in machines.DIMENSION_MEMORY:
-        wanted.add(f"editor.dimension-memory.note.{megabytes}")
-    for socket in machines.ETHERNET_SOCKETS:
-        wanted.add(f"editor.socket.note.{socket}")
-    # A switch is anything the service answers with yes or no: the two boards,
-    # the two drives, the network and the printer port.
-    switches = [name for name, value in offered.items() if isinstance(value, bool)]
-    assert len(switches) == 6, switches
-    for switch in switches:
-        wanted.add(f"editor.{switch}.note.in")
-        wanted.add(f"editor.{switch}.note.out")
-
-    assert sorted(wanted - set(english)) == []
-
-
-def test_every_application_can_be_named_in_words(english):
-    """An application is shown by its bundle and spoken of by its name, and the
-    second of those is a key. One nothing can say reaches the screen as it
-    is."""
-    from previously import files
-
-    wanted = {application.label for application in files.APPLICATIONS}
-
-    assert sorted(wanted - set(english)) == []
-
-
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_about_panel_says_what_the_license_says(language):
     """Who holds the copyright is stated in `LICENSE`, and a browser cannot
     read that file. So the name is in the catalogs, and this is what stops
     the two drifting apart. The year is the current one, which the panel fills
     in when it opens, so every language has to leave a place for it."""
-    licence = (INTERFACE.parent.parent / "LICENSE").read_text(encoding="utf-8")
+    licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
     holder = re.search(r"^Copyright \(c\) (\d{4}) (.+)$", licence, re.M)
 
     assert holder, "LICENSE does not say who holds it"
@@ -201,85 +131,6 @@ def test_the_about_panel_says_what_the_license_says(language):
     # The name alone, because the panel sets it as the mark is set and the
     # license sets it as a legal document does.
     assert holder.group(2).strip().lower() == words["about.holder"].lower(), language
-
-
-def test_nothing_in_the_viewer_is_shown_by_a_key(english):
-    """A viewer shows names, so a folder, a machine and the root are drawn as
-    they are called. Only an application carries a key, and that one is for
-    what it is called in words rather than for what stands under its picture.
-    """
-    from previously import files
-
-    tree = files.tree()
-    apps, documents, machines = tree["entries"]
-    pictures = documents["entries"][0]
-    system = machines["entries"][0]
-
-    assert tree["name"] == "Previously"
-    for folder in [tree, apps, documents, pictures, machines, system]:
-        assert "label" not in folder or folder["label"] is None, folder["name"]
-    assert system["entries"]
-    assert all("label" not in machine for machine in system["entries"])
-    assert all(entry["label"] for entry in apps["entries"])
-
-
-def test_every_step_of_an_installation_can_be_named(english):
-    """The privileged helper says which step it is on, by a name out of its own
-    table. A step added there without a sentence beside it would show on the
-    screen as `no-autologin`, which is nobody's language."""
-    from previously import setup
-
-    for name in sorted(setup.STEPS):
-        assert f"setup.step.{name}" in english, name
-
-
-def test_everything_a_step_can_be_doing_can_be_said(english):
-    """One step can fetch, unpack and then move, and each takes minutes of its
-    own. The helper sends a name for which of them is running, and a name
-    nothing can say reaches the screen as itself."""
-    from previously import setup
-
-    for doing in setup.DOINGS:
-        assert f"installer.doing.{doing}" in english, doing
-
-
-def test_every_job_the_installer_can_ask_for_can_be_reported(english):
-    """What came of asking is keyed by the job, because five different things
-    are being reported and one sentence for all of them would say nothing."""
-    from previously import setup
-
-    for job in sorted(setup.JOBS):
-        assert f"told.setup.asked.{job}" in english, job
-
-
-def test_every_job_says_what_the_machine_has_when_it_finishes(english):
-    """And what came of it afterwards, keyed by the job for the same reason.
-    A job without one ends by showing `installer.finished.fetch` to whoever
-    waited for it."""
-    from previously import setup
-
-    for job in sorted(setup.JOBS):
-        assert f"installer.finished.{job}" in english, job
-
-
-def test_every_job_is_made_of_steps_that_exist(english):
-    """A job naming a step nothing implements is a run that stops in the
-    middle, as root, on somebody's machine."""
-    from previously import setup
-
-    for job, steps in setup.JOBS.items():
-        assert steps, job
-        for name in steps:
-            assert name in setup.STEPS, (job, name)
-
-
-def test_every_word_the_board_can_report_has_a_sentence(english):
-    """The four names for what a Raspberry Pi does to itself when the power or
-    the temperature is not what it wants."""
-    from previously import pi
-
-    for name in set(pi.THROTTLING_NOW.values()) | set(pi.THROTTLING_SINCE_BOOT.values()):
-        assert f"throttling.{name}" in english
 
 
 #: One entry of the main menu, with whatever attributes it carries.

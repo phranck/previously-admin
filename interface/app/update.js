@@ -44,9 +44,9 @@ const EVERY_FOURTH = 4;
  *  this is a machine whose helper is not there rather than one that is slow. */
 const PATIENCE_MS = 30000;
 
-/** The reason the kernel's admin puts into its answer to GET /api/update and
- *  GET /api/updates where the machine has nowhere to look for a release
- *  (`kReasonUpdateNoSource`). The answer is a 200 with every other field as
+/** The reason a backend puts into its answer to GET /api/update and
+ *  GET /api/updates where the machine has nowhere to look for a release.
+ *  The answer is a 200 with every other field as
  *  usual: `published` null and `newer` false, `automatic` false. */
 const NO_UPDATE_SOURCE = "update.no-source";
 
@@ -159,7 +159,7 @@ function drawTheUpdate(state) {
   updateState = state;
 
   /* The release alone, because the build on the end of what the service reports
-     is what apt orders packages by and says nothing to a reader. */
+     is what the system orders packages by and says nothing to a reader. */
   show("pi-newest", released(state.published));
   /* And marked where it is not the version answering, so the line somebody is
      reading says so rather than only the button at the foot of the window. */

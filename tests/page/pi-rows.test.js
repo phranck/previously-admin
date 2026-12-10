@@ -82,12 +82,12 @@ test("a Pi 5 short of power shows the voltage it gets", () => {
   assert.deepEqual(row("pi-power"), { words: "4.71 V, now: under-voltage", well: false });
 });
 
-test("the Linux service, which sends no voltage, shows the state alone", () => {
+test("a backend that sends no voltage shows the state alone", () => {
   layThePage();
 
-  const linux = answer(52.0, [], []);
-  delete linux.supply_v;
-  pi.drawPi(linux);
+  const withoutVoltage = answer(52.0, [], []);
+  delete withoutVoltage.supply_v;
+  pi.drawPi(withoutVoltage);
 
   assert.deepEqual(row("pi-power"), { words: "in order", well: true });
 });

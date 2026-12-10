@@ -55,7 +55,7 @@ test("opening the window opens one stream, and a reading is drawn", () => {
   assert.equal(document.querySelectorAll("#activity-cores nx-leds")[3].value, 100);
 });
 
-test("the cores are named from 0, as the kernel counts them", () => {
+test("the cores are named from 0, as the backend counts them", () => {
   const labels = [...document.querySelectorAll("#activity-cores label")].map((label) => label.textContent);
 
   assert.deepEqual(labels, ["Core 0", "Core 1", "Core 2", "Core 3"]);
@@ -100,7 +100,7 @@ test("a stream refused for having too many open says why", async () => {
                "This machine is already sending as many live readings as it can.");
 });
 
-test("the Python service's stream refusal says why too", async () => {
+test("a stream refusal without a reason says why too", async () => {
   answering(async (route) => route === "/api/activity/stream"
     ? json({ error: "too many streams" }, 503)
     : never());

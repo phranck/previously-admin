@@ -18,7 +18,7 @@ const PI_ROUTE = "/api/pi";
 /** The route the machine's status comes from, which `refresh` asks first. */
 const STATUS_ROUTE = "/api/status";
 
-/** A reading as the kernel's admin sends one, with no sound member yet. Each
+/** A reading as a backend sends one, with no sound member yet. Each
  *  test puts its own sound state into it. */
 const READING = {
   version: "1.4.0",
@@ -35,13 +35,13 @@ const READING = {
   memory: null,
 };
 
-/** A USB sound device's product name, as the kernel's log gives it. */
+/** A USB sound device's product name, as the backend's log gives it. */
 const USB_PRODUCT = "Behringer UMC202HD 192k";
 
-/** The HDMI output the kernel names, which is the second of the board's two. */
+/** The HDMI output the backend names, which is the second of the board's two. */
 const HDMI_NAME = "HDMI1";
 
-/** What the kernel calls the headphone jack in its log. */
+/** What the backend calls the headphone jack in its log. */
 const JACK_NAME = "Headphone jack";
 
 /** The sound state the next /api/pi answer carries. Each test sets it before
@@ -127,7 +127,7 @@ test("a later poll draws the sound that plays then", async () => {
   assert.equal(soundWords(), "no output");
 });
 
-test("a card the Linux service reports is drawn as it was", async () => {
+test("a card the backend reports is drawn as it was", async () => {
   await pollWith({ card: "vc4-hdmi-0", playing: true });
 
   assert.equal(soundWords(), "vc4-hdmi-0, playing");

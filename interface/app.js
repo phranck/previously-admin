@@ -4,8 +4,8 @@
  * emulators. Everything that knows what a NeXTcube is lives in app/, one
  * module per subject, and this file is the order they are woken in.
  *
- * The Python service reads to anybody and wants the password for a change.
- * The kernel's admin wants it for reading as well, and app/session.js is
+ * One backend reads to anybody and wants the password for a change. Another
+ * wants it for reading as well, and app/session.js is
  * where the page hears that and stops asking until somebody has signed in.
  */
 

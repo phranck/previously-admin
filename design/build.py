@@ -20,23 +20,23 @@ import re
 
 HERE = pathlib.Path(__file__).parent
 KIT = HERE / "kit"
-#: The pictures, in the one folder that holds them: the one the admin serves
-#: them from, because a package is built out of admin/ alone. extract.py,
-#: makepng.py and bootpicture.py write there, and the mockup is baked from
-#: there, as it is from the faces below.
-PARTS = HERE.parent / "admin" / "web" / "parts"
+#: The pictures, in the one folder that holds them: the one the backend serves
+#: them from, because what is served is web/ alone. extract.py, makepng.py and
+#: bootpicture.py write there, and the mockup is baked from there, as it is
+#: from the faces below.
+PARTS = HERE.parent / "web" / "parts"
 #: What a picture in PARTS can be, by its file's suffix, and the media type it
 #: goes into the mockup as.
 PICTURE_KINDS = {".png": "image/png", ".svg": "image/svg+xml"}
 MOCKUP = HERE / "mockup-nextstep.html"
 #: Where the admin's interface is written. The kit goes there rather than into
-#: what is served, because admin/build_web.py is what puts the served files
-#: together out of these and everything else the interface is made of.
-INTERFACE = HERE.parent / "admin" / "interface"
-#: The faces the interface is set in, which fonts.py puts there. The admin
+#: what is served, because build_web.py is what puts the served files together
+#: out of these and everything else the interface is made of.
+INTERFACE = HERE.parent / "interface"
+#: The faces the interface is set in, which fonts.py puts there. The backend
 #: serves these as files beside the built interface; the mockup carries them
 #: inside itself, like the pictures.
-FONTS = HERE.parent / "admin" / "web" / "fonts"
+FONTS = HERE.parent / "web" / "fonts"
 #: What a face in FONTS can be, by its file's suffix, and the media type it goes
 #: into the mockup as.
 FACE_KINDS = {".ttf": "font/ttf", ".otf": "font/otf"}
@@ -281,7 +281,7 @@ def properties():
 def faces(css):
     """@returns the stylesheet carrying the faces rather than naming them.
 
-    The admin serves the files out of web/fonts and the stylesheet points at
+    The backend serves the files out of web/fonts and the stylesheet points at
     them. The mockup is one document that opens from anywhere, with nothing
     beside it to point at, so there they travel inside it as the pictures do.
 

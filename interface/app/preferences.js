@@ -46,8 +46,8 @@ function drawLanguages() {
 /** What each module of Preferences is called, which panel it shows, and the
  *  capability of `capabilities.js` it needs, where it needs one. A module
  *  without `needs` is offered on every backend; one with it only where the
- *  backend offers that capability, so the Software module is the kernel's
- *  admin's alone.
+ *  backend offers that capability, so the Software module is offered only
+ *  where the backend has the software catalog.
  *  @type {Record<string, {name: string, panel: string, needs?: import("./capabilities.js").CapabilityName}>} */
 const MODULES = {
   localization: { name: "preferences.localization", panel: "languages-page" },

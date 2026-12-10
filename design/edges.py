@@ -6,7 +6,7 @@
 NeXTSTEP lit its surfaces from the top left, and almost every edge in it is
 two lines of its grays: a sunken surface, a raised one, and the groove around
 a titled group. A slider's trough is the one with a single line, a slot cut
-into the surface. They go into ../admin/web/parts/ as edge-sunken.svg,
+into the surface. They go into ../web/parts/ as edge-sunken.svg,
 edge-raised.svg, edge-groove.svg and edge-slot.svg, and kit/base.css lays each
 round a box as a border image two pixels wide over a border of one.
 
@@ -26,9 +26,9 @@ import pathlib
 import re
 
 HERE = pathlib.Path(__file__).parent
-#: Where the pictures go: the folder the admin serves its pictures from, which
+#: Where the pictures go: the folder the backend serves its pictures from, which
 #: build.py also bakes the mockup from.
-PARTS = HERE.parent / "admin" / "web" / "parts"
+PARTS = HERE.parent / "web" / "parts"
 #: Where the four grays are declared, as --white, --light, --dark and --black.
 TOKENS = HERE / "kit" / "base.css"
 

@@ -16,19 +16,19 @@ Eleven tools do that work:
 |---|---|
 | `ufs.py` | Reads a NeXT UFS filesystem: 4.3BSD FFS, big endian, behind a `dlV3` disk label. |
 | `nxtiff.py` | Decodes NeXT's TIFFs, which no current library reads: two bits per sample, alpha in its own plane, and a second copy of each picture at four bits per color channel. |
-| `extract.py` | Pulls the icons out of the image and the controls out of the screenshot, into `../admin/web/parts/`, and the chime a notification plays out of the image, into `../admin/web/sounds/`. |
+| `extract.py` | Pulls the icons out of the image and the controls out of the screenshot, into `../web/parts/`, and the chime a notification plays out of the image, into `../web/sounds/`. |
 | `bootpicture.py` | Cuts the machine out of a boot screen and makes an icon of it. |
 | `makepng.py` | Draws the icon a PNG file wears on NeXT's own TIFF sheet, because NeXTSTEP has none for a format that came later. |
 | `boards.py` | Draws the four Raspberry Pi boards the Info window and Activity Monitor show. |
 | `edges.py` | Draws the sunken, the raised and the grooved edge in the grays `kit/base.css` declares. |
-| `controls.py` | Cuts NeXTSTEP's switch and radio button, off and on, a scroller knob's dimple, the scroller's arrows and a slider's knob out of the three grabs of Preferences in `grabs/`, and a browser's folder arrow on a plain and on a chosen row out of the grab of Edit's Open panel there, into `../admin/web/parts/`. |
+| `controls.py` | Cuts NeXTSTEP's switch and radio button, off and on, a scroller knob's dimple, the scroller's arrows and a slider's knob out of the three grabs of Preferences in `grabs/`, and a browser's folder arrow on a plain and on a chosen row out of the grab of Edit's Open panel there, into `../web/parts/`. |
 | `signs.py` | Draws the information sign and the warning triangle a notification wears beside the Workspace's stop sign, and paints the triangle into a PNG file from the same shapes. |
-| `mark.py` | Fetches the Previously mark, the icon of its tab and the pictures shown while the Pi starts and shuts down from the website, and writes the admin's copies into `../admin/web/parts/` and `../admin/packaging/`. |
+| `mark.py` | Fetches the Previously mark and the icon of its tab from the website, and writes the admin's copies into `../web/parts/`. |
 | `wordmark.py` | Draws the wordmark, the name as every place shows it as a mark, out of Bitcount Grid Single. |
-| `fonts.py` | Fetches TeX Gyre Heros, which the interface is set in, and Inconsolata, which code and the Terminal are set in, and writes them with their licenses into `../admin/web/fonts/`. |
+| `fonts.py` | Fetches TeX Gyre Heros, which the interface is set in, and Inconsolata, which code and the Terminal are set in, and writes them with their licenses into `../web/fonts/`. |
 | `build.py` | Puts the kit together, writes the two files the admin serves, and bakes the pictures and those faces into the mockup as data URIs so it stays one file. |
 
-**Every picture the admin shows lives in `../admin/web/parts/`, and nowhere else.** That is the folder the admin serves them from, and a package is built out of `admin/` alone. Every tool here writes into it, apart from the boot picture `mark.py` puts beside the package build, and `build.py` bakes the mockup from it, as it bakes the faces from `../admin/web/fonts/`. The folder is committed, so the draft works without running any of this. Run it again when a picture needs to change:
+**Every picture the admin shows lives in `../web/parts/`, and nowhere else.** That is the folder the backend serves them from. Every tool here writes into it, and `build.py` bakes the mockup from it, as it bakes the faces from `../web/fonts/`. The folder is committed, so the draft works without running any of this. Run it again when a picture needs to change:
 
 ```bash
 python3 extract.py ~/nextstep/NS33_2GB.dd screenshot.png
@@ -41,23 +41,23 @@ python3 build.py
 
 The pictures of the NeXTcube and the NeXTstation come from somewhere else again, because NeXTSTEP holds no drawing of either. The boot ROM does: while it tests the hardware it puts up a panel with the NeXT cube on the left and the machine on the right, and which machine that is follows from the configuration.
 
-Previous can write the emulated framebuffer itself, which is what makes those pictures usable. Ctrl+Alt+G grabs it at the machine's own 1120 by 832 in NeXT's four grays, unscaled, and leaves `next_screen_NNN.png` in the directory `szPrintToFileName` names in the `[Printer]` section of its configuration. On a Pi that Previously set up, that is `~/.cache/previously`. Grabbing once a second through a boot catches the panel, and `bootpicture.py` finds the machine inside it and reduces it to an icon:
+Previous can write the emulated framebuffer itself, which is what makes those pictures usable. Ctrl+Alt+G grabs it at the machine's own 1120 by 832 in NeXT's four grays, unscaled, and leaves `next_screen_NNN.png` in the directory `szPrintToFileName` names in the `[Printer]` section of its configuration. Grabbing once a second through a boot catches the panel, and `bootpicture.py` finds the machine inside it and reduces it to an icon:
 
 ```bash
-python3 bootpicture.py next_screen_021.png ../admin/web/parts/nextstation.png
+python3 bootpicture.py next_screen_021.png ../web/parts/nextstation.png
 ```
 
 Nothing in it is fixed to one screenshot. The panel is found by its own gray, and the machine by the gap that separates it from the text, so the same call works for either.
 
 ## The faces
 
-Every face the admin sets text in is served from `../admin/web/fonts/`, so the interface looks the same in every browser on every machine. A face named from the machine, such as Helvetica, is a different face wherever the page is opened. `../admin/tests/test_kit.py` fails when a rule draws in a face the stylesheets do not ship.
+Every face the admin sets text in is served from `../web/fonts/`, so the interface looks the same in every browser on every machine. A face named from the machine, such as Helvetica, is a different face wherever the page is opened. `../tests/test_kit.py` fails when a rule draws in a face the stylesheets do not ship.
 
-The interface is set in [TeX Gyre Heros](https://www.gust.org.pl/projects/e-foundry/tex-gyre/heros), drawn smoothed. A window's title is the exception: NeXTSTEP drew it in one bit, so the kit turns smoothing off for it where the browser lets a page do that, which WebKit and Chromium on macOS do. NeXT set its interface in Helvetica, and GUST, who make TeX Gyre Heros, offer it as a replacement for Helvetica. `fonts.py` takes the Regular and the Bold from GUST's 2.004 release, checks each against its sum, and writes them into `../admin/web/fonts/` as the release's OpenType files, unchanged. The two tables a browser reads the line from already agree in each face, so nothing in them needs to change. The license goes beside them as `GUST-FONT-LICENSE.txt`.
+The interface is set in [TeX Gyre Heros](https://www.gust.org.pl/projects/e-foundry/tex-gyre/heros), drawn smoothed. A window's title is the exception: NeXTSTEP drew it in one bit, so the kit turns smoothing off for it where the browser lets a page do that, which WebKit and Chromium on macOS do. NeXT set its interface in Helvetica, and GUST, who make TeX Gyre Heros, offer it as a replacement for Helvetica. `fonts.py` takes the Regular and the Bold from GUST's 2.004 release, checks each against its sum, and writes them into `../web/fonts/` as the release's OpenType files, unchanged. The two tables a browser reads the line from already agree in each face, so nothing in them needs to change. The license goes beside them as `GUST-FONT-LICENSE.txt`.
 
 NeXT's Terminal was set in Ohlfs, a face Keith Ohlfs drew for NeXTSTEP and only ever as bitmaps. The Terminal here, a text field, and the code in a document are set in [Inconsolata](https://github.com/googlefonts/Inconsolata), the outline face closest to it. At 16 pixels its cell is Ohlfs's 8 by 16, its capitals are Ohlfs's 10 pixels, and its zero is slashed as Ohlfs's is. It carries hinting, so it is drawn sharp at every size the desk is drawn at.
 
-`fonts.py` takes Inconsolata's Regular and Bold from the 3.000 release, checks each against its sum, and writes them into `../admin/web/fonts/` as TrueType, as the release has them. The license goes beside them as `OFL.txt`, because the SIL Open Font License lets the faces travel with software only together with it.
+`fonts.py` takes Inconsolata's Regular and Bold from the 3.000 release, checks each against its sum, and writes them into `../web/fonts/` as TrueType, as the release has them. The license goes beside them as `OFL.txt`, because the SIL Open Font License lets the faces travel with software only together with it.
 
 ```bash
 python3 fonts.py
@@ -70,7 +70,7 @@ It changes one thing in Inconsolata on the way, in metrics rather than in outlin
 
 ## The board's picture
 
-The Info window and Activity Monitor wear the circuit board the service runs on beside their readings: a Raspberry Pi 4, a Raspberry Pi 5, a Compute Module 4 or a Compute Module 5. Any other board wears the Pi 5. `boards.py` draws all four into `../admin/web/parts/` as `board-pi4.svg`, `board-pi5.svg`, `board-cm4.svg` and `board-cm5.svg`, in a gray a shade darker than the NeXTstation's. Each part sits where it sits on the real board, measured off Raspberry Pi's illustration of the Pi 4 and off photographs of the other three. NeXT's logo sits on each processor's lid, out of `next-logo.svg`, and the processor is drawn a few pixels larger than its place on the board so the logo has room.
+The Info window and Activity Monitor wear the circuit board the service runs on beside their readings: a Raspberry Pi 4, a Raspberry Pi 5, a Compute Module 4 or a Compute Module 5. Any other board wears the Pi 5. `boards.py` draws all four into `../web/parts/` as `board-pi4.svg`, `board-pi5.svg`, `board-cm4.svg` and `board-cm5.svg`, in a gray a shade darker than the NeXTstation's. Each part sits where it sits on the real board, measured off Raspberry Pi's illustration of the Pi 4 and off photographs of the other three. NeXT's logo sits on each processor's lid, out of `next-logo.svg`, and the processor is drawn a few pixels larger than its place on the board so the logo has room.
 
 Every board is drawn on the grid of pixels it is shown at, 72 by 48, and every edge but the logo's falls between two pixels. At that size or at any whole multiple of it, nothing but the logo is smoothed. The logo is NeXT's own as a vector, so it stays sharp at whatever size the board is drawn at.
 
@@ -83,9 +83,9 @@ python3 build.py
 
 ## The signs
 
-A notification wears a picture for its level. NeXTSTEP 3.3 holds exactly one picture of a state, the Workspace's stop sign in `WM.app/English.lproj/stop.tiff`, and `extract.py` takes it out as `stop.png` for an error. Nothing in the image is named after information or a warning, so `signs.py` draws those two as the road signs that go with the stop sign: the blue information sign and the warning triangle with rounded corners. They take the stop sign's canvas of 61 by 48, its place in it, its red, its light gray inner line and its black and white edge, and go into `../admin/web/parts/` as `sign-info.svg` and `sign-alert.svg`. `../admin/tests/test_signs.py` fails when a file no longer matches what `signs.py` draws.
+A notification wears a picture for its level. NeXTSTEP 3.3 holds exactly one picture of a state, the Workspace's stop sign in `WM.app/English.lproj/stop.tiff`, and `extract.py` takes it out as `stop.png` for an error. Nothing in the image is named after information or a warning, so `signs.py` draws those two as the road signs that go with the stop sign: the blue information sign and the warning triangle with rounded corners. They take the stop sign's canvas of 61 by 48, its place in it, its red, its light gray inner line and its black and white edge, and go into `../web/parts/` as `sign-info.svg` and `sign-alert.svg`. `../tests/test_signs.py` fails when a file no longer matches what `signs.py` draws.
 
-The warning triangle goes in as `sign-alert.png` as well, painted from the same shapes with no browser, because the bare metal fork's F12 mockup and its kernel draw a notification's sign pixel for pixel from a file and can't draw the triangle's round corners from the SVG as a browser does. `signs.py` paints it with the rules WebKit draws the SVG by, measured on all 2928 pixels: a fill takes the pixels whose middle lies inside it or on its edge, a stroke wider than a pixel and joined round takes every pixel it comes nearer to than half its width, and the inner line a pixel wide takes one pixel a row. `test_signs.py` fails as well when the PNG file no longer matches what `signs.py` paints.
+The warning triangle goes in as `sign-alert.png` as well, painted from the same shapes with no browser, because a backend that draws its notifications itself takes a notification's sign pixel for pixel from a file and cannot draw the triangle's round corners from the SVG as a browser does. `signs.py` paints it with the rules WebKit draws the SVG by, measured on all 2928 pixels: a fill takes the pixels whose middle lies inside it or on its edge, a stroke wider than a pixel and joined round takes every pixel it comes nearer to than half its width, and the inner line a pixel wide takes one pixel a row. `test_signs.py` fails as well when the PNG file no longer matches what `signs.py` paints.
 
 ```bash
 python3 signs.py
@@ -94,9 +94,9 @@ python3 build.py
 
 ## The edges
 
-NeXTSTEP lit its surfaces from the top left, and almost every edge in it is two lines of its grays: a sunken field, a raised button, and the groove around a titled group. A slider's trough is the exception, a slot with one black line on the top and left and one white line on the bottom and right. `edges.py` draws each as a small picture into `../admin/web/parts/`, as `edge-sunken.svg`, `edge-raised.svg`, `edge-groove.svg` and `edge-slot.svg`, and `kit/base.css` lays it round a box as a border image two pixels wide over a border of one.
+NeXTSTEP lit its surfaces from the top left, and almost every edge in it is two lines of its grays: a sunken field, a raised button, and the groove around a titled group. A slider's trough is the exception, a slot with one black line on the top and left and one white line on the bottom and right. `edges.py` draws each as a small picture into `../web/parts/`, as `edge-sunken.svg`, `edge-raised.svg`, `edge-groove.svg` and `edge-slot.svg`, and `kit/base.css` lays it round a box as a border image two pixels wide over a border of one.
 
-They are pictures because a border and an inset shadow beside it come apart in WebKit. It rounds a border's width down to whole device pixels and draws the shadow from the unrounded edge, so at 125%, 150% and 175% the background shows between the two lines. A border image draws both from the outer edge of the box. `../admin/tests/test_edges.py` fails when a rule puts a border and an inset shadow on the same side again, and when a picture no longer matches what `edges.py` draws. Run it again whenever a gray in `kit/base.css` changes:
+They are pictures because a border and an inset shadow beside it come apart in WebKit. It rounds a border's width down to whole device pixels and draws the shadow from the unrounded edge, so at 125%, 150% and 175% the background shows between the two lines. A border image draws both from the outer edge of the box. `../tests/test_edges.py` fails when a rule puts a border and an inset shadow on the same side again, and when a picture no longer matches what `edges.py` draws. Run it again whenever a gray in `kit/base.css` changes:
 
 ```bash
 python3 edges.py
@@ -105,7 +105,7 @@ python3 build.py
 
 ## The mark
 
-The mark the About Previously panel shows is the website's, drawn by `site/logo.py` in phranck/previous.li: NeXT's cube with the circuit board in place of the N. `mark.py` fetches its `site/logo.png` from `main` and writes it 192 pixels tall into `../admin/web/parts/Previously.png`, four times the 48 an icon is drawn at. It also copies the website's `site/favicon.ico` into `../admin/web/parts/favicon.ico`, which the admin's page names as the icon of its tab, and its `site/splash-<board>.png` and `site/splash-shutdown-<board>.png` into `../admin/packaging/`, the pictures the package shows while the Pi starts and while it shuts down. There is a pair for every board in the admin's `hardware.BOARDS`, and `splash.stems()` names them. They sit beside the package build rather than among the parts, because the admin does not show them. `site/splash.py` draws them at the size and in the colors they are shown in, so they are copied byte for byte. Run it again whenever the website's mark or those pictures change:
+The mark the About Previously panel shows is the website's, drawn by `site/logo.py` in phranck/previous.li: NeXT's cube with the circuit board in place of the N. `mark.py` fetches its `site/logo.png` from `main` and writes it 192 pixels tall into `../web/parts/Previously.png`, four times the 48 an icon is drawn at. It also copies the website's `site/favicon.ico` into `../web/parts/favicon.ico`, which the admin's page names as the icon of its tab. Run it again whenever the website's mark changes:
 
 ```bash
 python3 mark.py
@@ -114,9 +114,9 @@ python3 build.py
 
 ## The wordmark
 
-Wherever the name stands as a mark, it is "PREVIOUSLY" in capitals, in Google's [Bitcount Grid Single](https://fonts.google.com/specimen/Bitcount+Grid+Single), each letter at a weight of its own (#786). The face builds every letter from one round dot on a grid of 5 by 6, and its weight sets how large the dot is: at 400 it fills its cell, at 220 a little over half of it. The P stands at 400 and each next letter 20 lighter, down to 220 for the Y, so the word thins out from left to right. I and O are white and each letter further out is 10 darker out of 255.
+Wherever the name stands as a mark, it is "PREVIOUSLY" in capitals, in Google's [Bitcount Grid Single](https://fonts.google.com/specimen/Bitcount+Grid+Single), each letter at a weight of its own. The face builds every letter from one round dot on a grid of 5 by 6, and its weight sets how large the dot is: at 400 it fills its cell, at 220 a little over half of it. The P stands at 400 and each next letter 20 lighter, down to 220 for the Y, so the word thins out from left to right. I and O are white and each letter further out is 10 darker out of 255.
 
-`wordmark.py` takes the face from Google's fonts repository at the commit it was measured at, checks it against its sum, and writes the ten letters as paths into `../admin/web/parts/wordmark.svg`, so nothing that shows the mark needs the face. The drawing is one unit to a dot, 59 by 6. The bare metal kernel draws it on its boot screen at 3 pixels to a dot, and the website takes it from `main` as it takes the boards. Run it again when the face or the run of weights changes:
+`wordmark.py` takes the face from Google's fonts repository at the commit it was measured at, checks it against its sum, and writes the ten letters as paths into `../web/parts/wordmark.svg`, so nothing that shows the mark needs the face. The drawing is one unit to a dot, 59 by 6. A backend that draws a boot screen takes it at 3 pixels to a dot, and the website takes it from `main` as it takes the boards. Run it again when the face or the run of weights changes:
 
 ```bash
 python3 wordmark.py
@@ -127,16 +127,16 @@ python3 wordmark.py
 `kit/` is the interface, one source per part. Each part holds its element and its styles beside each other, `window.js` next to `window.css`, and `build.py` puts them together into the two files the admin serves and into this draft. So a part is edited in one place and cannot drift from itself.
 
 ```bash
-python3 build.py            # or: make -C ../admin kit
+python3 build.py            # or: make -C .. kit
 ```
 
 `build.py` carries the list of parts, in the order they go together. That one list decides the order of the stylesheet, the order of the definitions, the `customElements.define` call at the foot of the script, and the overview comment at its head. Adding a part means adding a line to it.
 
-The two files it writes, `../admin/interface/nextstep.css` and `../admin/interface/nextstep.js`, say at the top that they are generated. `../admin/tests/test_kit.py` fails when either has been edited by hand, which is what makes one source safe to rely on.
+The two files it writes, `../interface/nextstep.css` and `../interface/nextstep.js`, say at the top that they are generated. `../tests/test_kit.py` fails when either has been edited by hand, which is what makes one source safe to rely on.
 
-What the parts do is tested in `../admin/tests/kit/`, against the script `build.py` wrote, so a change to a part is tested once `make kit` has run. Those tests put the elements on a document in Node and read back what they made of their markup: a scroller drives the view it wraps, an opened window comes to the front, the menu shows one owner's entries, a tile lands only on a free slot and leaves the dock only where it may, a shelf's arrows go by its rows, and a row of lamps lights as far as its share reaches. `make -C ../admin check` runs them with everything else. What only a browser shows, such as what a key pressed on the keyboard reaches, is tested in `../admin/browser/`, which `make -C ../admin browser` runs in headless WebKit and `check` leaves out.
+What the parts do is tested in `../tests/kit/`, against the script `build.py` wrote, so a change to a part is tested once `make kit` has run. Those tests put the elements on a document in Node and read back what they made of their markup: a scroller drives the view it wraps, an opened window comes to the front, the menu shows one owner's entries, a tile lands only on a free slot and leaves the dock only where it may, a shelf's arrows go by its rows, and a row of lamps lights as far as its share reaches. `make -C .. check` runs them with everything else. What only a browser shows, such as what a key pressed on the keyboard reaches, is tested in a browser against a backend, which `check` leaves out.
 
-What is not in the kit is what only one application has. The admin keeps that in `../admin/interface/app.css`, and this draft keeps its own beside the marks in the file.
+What is not in the kit is what only one application has. The admin keeps that in `../interface/app.css`, and this draft keeps its own beside the marks in the file.
 
 ## What the interface is built from
 
@@ -196,7 +196,7 @@ The dock has as many slots as fit the height of the window. In a window too shor
 
 ## A note on the icons and the faces
 
-The pictures in `../admin/web/parts/` are NeXT's, and NeXT's assets belong to Apple. They stay, and this repository can carry them: that was weighed and decided in #8 on 14 September 2026.
+The pictures in `../web/parts/` are NeXT's, and NeXT's assets belong to Apple. They stay, and this repository can carry them: that was weighed and decided on 14 September 2026.
 
 Fourteen are read out of the Workspace Manager's own bundle in a NeXTSTEP 3.3 disk image, and eight more out of Terminal.app, Preferences.app, Installer.app, Grab.app and Preview.app in the same image. Three are cut from a screenshot of the running system, because NeXTSTEP drew its window buttons and dock marks in PostScript and they exist as no file at all. Two come from the boot ROM, through the emulator's own grab, and the color machine is the machine icon with its screen lit.
 
@@ -204,4 +204,4 @@ The four circuit boards in `board-*.svg` are this repository's own, apart from t
 
 The tools are ours and hold none of it. `extract.py`, `bootpicture.py`, `ufs.py` and `nxtiff.py` know how to read a NeXT filesystem, a NeXT TIFF and a NeXT screen, which is a description of formats rather than a copy of anything.
 
-The faces are not NeXT's. TeX Gyre Heros is published under the GUST Font License, which is in `../admin/web/fonts/GUST-FONT-LICENSE.txt` beside its two files, and Inconsolata under the SIL Open Font License 1.1, which is in `../admin/web/fonts/OFL.txt` beside its two.
+The faces are not NeXT's. TeX Gyre Heros is published under the GUST Font License, which is in `../web/fonts/GUST-FONT-LICENSE.txt` beside its two files, and Inconsolata under the SIL Open Font License 1.1, which is in `../web/fonts/OFL.txt` beside its two.

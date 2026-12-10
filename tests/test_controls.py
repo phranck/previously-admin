@@ -9,11 +9,11 @@ import importlib.util
 import pytest
 from PIL import ImageChops, Image
 
-from conftest import INTERFACE
+from conftest import DESIGN
 
 #: The tool, loaded from where it lives rather than installed. It writes
 #: nothing when it is imported.
-CUTTER = INTERFACE.parent.parent / "design" / "controls.py"
+CUTTER = DESIGN / "controls.py"
 
 
 @pytest.fixture(scope="module")

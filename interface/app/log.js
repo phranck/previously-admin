@@ -1,4 +1,4 @@
-/* The Log window: the kernel's current log and the older log it moved aside at
+/* The Log window: the backend's current log and the older log it moved aside at
  * its size limit, each read as text when it is chosen. Only the chosen log is
  * read, so the page holds no log that is not on the screen.
  */
@@ -56,7 +56,7 @@ function noteFor(route, answer) {
 
 /**
  * Whether an answer says that the older log is not on the card. That is the
- * normal case, because the kernel moves a log aside only once it reaches its
+ * normal case, because the backend moves a log aside only once it reaches its
  * size limit, so the window says it in the log's place and nothing harsher.
  * @param {string} route - The file's route.
  * @param {Response | null} answer - What the service answered, or null.

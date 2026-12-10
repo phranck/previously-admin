@@ -39,7 +39,7 @@ import { Art, released } from "./words.js";
  *   or null where no release is known.
  * @property {ReleaseRun[]} [versions] - Notes only: every entry there is,
  *   newest first.
- * @property {string | null} [installed] - Notes only: what dpkg has of this
+ * @property {string | null} [installed] - Notes only: what is installed of this
  *   tool, or null.
  * @property {string[]} [newer] - Notes only: the releases newer than that,
  *   newest first.

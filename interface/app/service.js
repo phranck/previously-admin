@@ -65,9 +65,8 @@ const Software = /** @type {const} */ ({
 const OPERATION_TIMEOUT_MS = 240000;
 
 /** How long a reading may take before the page stops waiting for it and
- *  treats it as no contact. The Python service gives each program it runs for
- *  a reading 5 s (`TIMEOUT_SECONDS` in `kiosk.py`, `pi.py` and `setup.py`), and
- *  no reading of it waits on the network, so twice that lets a slow answer
+ *  treats it as no contact. A backend gives each program it runs for a
+ *  reading 5 s, and no reading waits on the network, so twice that lets a slow answer
  *  still arrive. A board that has gone away, such as one that is restarting,
  *  never answers, and the page says it has lost contact this long after
  *  asking instead of staying on the last thing it heard. */
@@ -79,7 +78,7 @@ const READ_TIMEOUT_MS = 10000;
  *  - `BadRequest`, 400: what was sent cannot be used, such as a password
  *    outside the rule.
  *  - `Forbidden`, 403: refused, and the reason in the body says why. Without
- *    a reason, as the Python service refuses, it is the password that is
+ *    a reason, as one backend refuses, it is the password that is
  *    missing.
  *  - `TooManyRequests`, 429: the password was got wrong too often lately. */
 const Status = /** @type {const} */ ({
@@ -92,7 +91,7 @@ const Status = /** @type {const} */ ({
  * The reason an answer's body names.
  * @param {unknown} body - The body, parsed.
  * @returns {string | null} The reason, such as `password.required`, or null
- *   where the body names none, which is how the Python service refuses: with
+ *   where the body names none, which is how one backend refuses: with
  *   an `error` and no reason.
  */
 function reasonIn(body) {
@@ -120,7 +119,7 @@ async function reasonOf(answer) {
  * @param {Response} answer - What the service answered.
  * @param {string | null} reason - The reason it names, as `reasonOf` read it.
  * @returns {boolean} True for a 403 that names `password.required`, or that
- *   names no reason at all, which is how the Python service refuses. False for
+ *   names no reason at all, which is how one backend refuses. False for
  *   a 403 with another reason, such as `request.another-origin`, which a
  *   password would not change, and for every other status.
  */
@@ -197,7 +196,7 @@ async function send(route, body) {
  *
  * Only a 403 for want of the password asks for it: one that names
  * `password.required`, or one that names no reason at all, which is how the
- * Python service refuses. A 403 with another reason, such as
+ * one backend refuses. A 403 with another reason, such as
  * `request.another-origin`, is a refusal a password would not change, so it
  * is handed back to be said in words.
  */

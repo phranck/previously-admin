@@ -46,8 +46,7 @@ const AGAIN_MS = 5000;
 const ACTIVITY = "activity";
 
 /** How often the load chart takes a column: as often as the service samples
- *  the load, which is every five seconds, `LOAD_SAMPLE_SECONDS` in
- *  `activity.py` and `kLoadSampleSeconds` in the kernel's admin. A column per
+ *  the load, which is every five seconds in every backend. A column per
  *  reading would draw ten of the same in a row. */
 const LOAD_EVERY_MS = 5000;
 
@@ -257,7 +256,7 @@ function chartActivity(activity, now = Date.now()) {
  * Makes sure there is one row for each core, and names them.
  * @param {number|null|undefined} count - How many cores the service reports.
  *   Anything that is not a count keeps the rows that are there.
- * @returns {NxLeds[]} The rows of lamps, one per core, in the kernel's order.
+ * @returns {NxLeds[]} The rows of lamps, one per core, in the backend's order.
  *
  * Built here rather than written into the markup, because how many cores a
  * board has is the board's to say: a Pi 5 has four, and a two-core board
@@ -277,7 +276,7 @@ function drawTheCores(count) {
 
   return [...cores.children].flatMap((row, index) => {
     const label = row.querySelector("label");
-    /* Counted from 0, as the kernel and the documentation count them: the
+    /* Counted from 0, as the backend and the documentation count them: the
        emulator runs on core 1 and a NeXTdimension's i860 on core 2. */
     if (label) label.textContent = t("activity.core", { number: index });
     const meter = row.querySelector("nx-leds");

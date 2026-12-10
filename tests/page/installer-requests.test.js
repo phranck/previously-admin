@@ -1,7 +1,7 @@
 /**
  * The Installer on a backend that takes all of its requests, some, or none,
  * as `capabilities.setup` in the setup and the status lists them: the
- * kernel's admin names `fetch` or nothing, and the Python service every job.
+ * backend names `fetch` or nothing, or every job.
  *
  * A button whose job is not named is not there, and nothing is sent for it
  * even where it is asked for. Where nothing is taken the window says why,
@@ -23,7 +23,7 @@ const REQUEST_BUTTONS = [
 /**
  * A setup as GET /api/setup answers it.
  * @param {{terminal: boolean, setup: string[]} | undefined} capabilities - Its
- *   member, or undefined for an older Python service, which names none.
+ *   member, or undefined for an older backend, which names none.
  * @returns {object} The setup: the emulator here with something newer to
  *   install, one system on the card, nothing running.
  */
@@ -57,13 +57,13 @@ function statusWith(capabilities) {
   };
 }
 
-/** The member as a kernel's admin without the fetch of a system answers it. */
+/** The member as a backend without the fetch of a system answers it. */
 const NONE = { terminal: false, setup: [] };
 
-/** The member as the Python service answers it. */
+/** The member as a backend that takes every job answers it. */
 const BOTH = { terminal: true, setup: ["install", "update", "remove", "fetch", "forget"] };
 
-/** The member as the kernel's admin answers it: the fetch of a system alone. */
+/** The member as a backend that fetches systems alone answers it. */
 const FETCH_ONLY = { terminal: false, setup: ["fetch"] };
 
 /** What the setup and the status say now, which each test sets. */
@@ -154,7 +154,7 @@ test("on a backend that takes the fetch of a system alone, Download is the one b
   assert.deepEqual(posted, [installer.SETUP, installer.SETUP]);
 });
 
-test("a setup that names no capabilities, as an older Python service answers, takes requests", async () => {
+test("a setup that names no capabilities, as an older backend answers, takes requests", async () => {
   setup = setupWith(undefined);
   await installer.refreshTheInstaller();
 

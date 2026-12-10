@@ -216,8 +216,8 @@
   /* Its colors in the three states NeXTSTEP draws, each its lit line, its
      face, its shadow and its title. The key window, the one typing goes to:
      a black face lit light gray. The main window while a panel is key: a dark
-     gray face, its shadow black, which the bare-metal fork's F12 menu draws
-     for its front panel while the keyboard is in the menu. Every other
+     gray face, its shadow black, which a menu drawn by the backend itself
+     takes for its front panel while the keyboard is in the menu. Every other
      window: a light gray face lit white, under a black title. */
   --title-key-light: var(--light);
   --title-key-face: var(--black);
@@ -1572,7 +1572,8 @@ nx-notification .sign {
 /* The headline in the bold and the size nx-ask names itself in, and the
    message in the panel's ordinary type. A line break in the message starts a
    new line, so a code or a figure can stand on a line of its own under the
-   sentence; the Pi's kernel draws its notifications with the same breaks. */
+   sentence; a backend that draws its notifications itself keeps the same
+   breaks. */
 nx-notification .headline {
   margin: 2px 0 4px;
   font-size: calc(var(--text-size) * 14 / 11);
@@ -1994,8 +1995,8 @@ textarea.entry:focus { outline: var(--focus-ring) solid var(--black); outline-of
 }
 
 /* Where the keyboard is, in a list that takes the arrow keys itself while it
-   has the focus, as the lists of the F12 menu's mockup do, having no pointer
-   to rely on: the kit's black ring around the list. */
+   has the focus, as a list does that has no pointer to rely on: the kit's
+   black ring around the list. */
 .options:focus-visible { outline: var(--focus-ring) solid var(--black); outline-offset: var(--focus-gap); }
 
 /* Where the keyboard is, in a list whose rows take it one at a time, as the
@@ -5634,8 +5635,8 @@ class NxScroller extends HTMLElement {
 
     const overflow = view[how.length] - view[how.showing];
     const room = trough[how.room];
-    /* The least a knob is, which base.css states for every scroller, so the
-       F12 menu's scroller reads the same figure. */
+    /* The least a knob is, which base.css states for every scroller, so a
+       scroller the backend draws itself reads the same figure. */
     const smallest = parseFloat(getComputedStyle(this).getPropertyValue("--smallest-knob")) || 0;
     const size = Math.max(smallest, room * view[how.showing] / view[how.length]);
     knob.style[how.size] = size + "px";

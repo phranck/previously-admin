@@ -1,6 +1,6 @@
 /* What the backend answering this page offers it, as the backend says itself.
  *
- * The page is the same on the Python service and on the kernel's admin, and
+ * The page is the same on every backend, and
  * four of the things it can show stand on a route only some backends have:
  * the Terminal on GET /api/terminal, the Installer's requests on POST
  * /api/setup, the software catalog on GET /api/software, and the bundled
@@ -32,8 +32,8 @@ const Capability = /** @type {const} */ ({
 /** One of Capability. @typedef {typeof Capability[keyof typeof Capability]} CapabilityName */
 
 /** What POST /api/setup may be asked to do, by the name the backend takes,
- *  which is also the name `capabilities.setup` lists it by. The Python
- *  service takes all five; the kernel's admin takes `fetch` alone. */
+ *  which is also the name `capabilities.setup` lists it by. One backend
+ *  takes all five; another takes `fetch` alone. */
 const SetupJob = /** @type {const} */ ({
   /** The emulator and everything around it, with a system where one is named. */
   Emulator: "install",
@@ -64,9 +64,9 @@ const SWITCHES = /** @type {const} */ ([
  * What an answer without `capabilities` offers: the Terminal and every job,
  * and neither the software catalog nor the bundled ROM.
  *
- * Only an older Python service answers without the member. The kernel's admin
- * serves the page it was built with, and every such admin writes the member
- * into each status and each setup, while the Python service has the Terminal
+ * Only an older backend answers without the member. A backend that serves the
+ * page it was built with writes the member into each status and each setup,
+ * while the backend that can leave it out has the Terminal
  * and the Installer's route on every machine it runs on and has never had the
  * catalog or the ROM. So the one backend that can leave the member out is one
  * that offers the Terminal and every job and neither of the others, and

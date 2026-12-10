@@ -11,11 +11,11 @@ import { NOTHING, boardArt, costOf, duration, named, released, when } from "./wo
  *  not repay a faster poll than this. */
 const REFRESH_MS = 5000;
 
-/** Every output the kernel names as the one its sound goes to, as the
+/** Every output a backend names as the one its sound goes to, as the
  *  `output` of the `sound` member of /api/pi carries it. `Usb` is a USB sound
  *  device, `Hdmi` one of the board's HDMI outputs, `Jack` the headphone jack,
- *  and `None` that nothing plays. The Linux service sends no output and names
- *  a card instead. */
+ *  and `None` that nothing plays. A backend that reads the sound cards sends
+ *  no output and names a card instead. */
 const SoundOutput = /** @type {const} */ ({
   Usb: "usb",
   Hdmi: "hdmi",
@@ -23,10 +23,10 @@ const SoundOutput = /** @type {const} */ ({
   None: "none",
 });
 
-/** What the sound row says for each output, given the name the kernel sends
+/** What the sound row says for each output, given the name the backend sends
  *  beside it. That name tells two USB devices apart by their product and the
  *  two HDMI outputs by theirs, so the row shows it for those. The jack's name
- *  is the English of the kernel's log and says nothing the output does not, and
+ *  is the English of the backend's log and says nothing the output does not, and
  *  `None` comes with an empty one, so those two are said in the page's own
  *  words.
  *  @type {Record<OutputSound["output"], (name: string) => string>} */
@@ -39,9 +39,9 @@ const SOUND_OUTPUT_WORDS = {
 
 /**
  * What the sound row shows for what /api/pi says about the sound.
- * @param {PiAnswer["sound"]} sound - The kernel's output with its name, the
- *   Linux service's card with whether its stream plays, or null where the
- *   Linux service finds no card or the kernel reports no sound.
+ * @param {PiAnswer["sound"]} sound - The output with its name, the card with
+ *   whether its stream plays, or null where the backend finds no card or
+ *   reports no sound.
  * @returns {{well: boolean, words: string}} Whether the lamp is lit, and the
  *   words beside it. The lamp is out for null, for a card whose stream is
  *   closed, and for an output of `none`.
@@ -141,8 +141,8 @@ function drawPi(pi) {
     heat ? t("pi.reading.and", { reading: degrees, what: heat }) : degrees);
 
   /* A Pi 5 measures the voltage it is supplied with and a Pi 4 cannot, so the
-     voltage stands in front of the state only where there is one. The Linux
-     service sends no voltage at all. */
+     voltage stands in front of the state only where there is one. A backend
+     may send no voltage at all. */
   if (!pi.throttling) {
     showState("pi-power", true, NOTHING);
   } else {
@@ -180,8 +180,8 @@ function drawPi(pi) {
   /* Which tool is answering. The one reading here that is about this program
      rather than about the board, and it is here because this is the window
      somebody opens to find out what a machine is running. The release alone:
-     the build the service also reports is what apt orders packages by and is
-     read off the Pi when somebody needs it. */
+     the build the service also reports is what the system orders packages by
+     and is read off the Pi when somebody needs it. */
   show("pi-version", released(pi.version));
 }
 

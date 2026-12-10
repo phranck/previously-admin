@@ -179,8 +179,8 @@
     <!-- And which one is published, which is the other half of deciding whether
          to press Update. Its own line rather than beside the version above,
          because that one says what is answering and this one says what could
-         be, and the two come from different places: dpkg for what is on the
-         card, and GitHub for what has been released. -->
+         be, and the two come from different places: the backend for what is
+         on the card, and GitHub for what has been released. -->
     <nx-row>
       <label data-t="pi.newest"></label>
       <!-- The field and what can be done with it, because a row is a label and
@@ -255,7 +255,7 @@
   <p class="note" id="activity-note"></p>
 </nx-window>
 
-<!-- The kernel's log: the current one, and the older one it moved aside at its
+<!-- The backend's log: the current one, and the older one it moved aside at its
      size limit. Read when the window opens and when one of the two is chosen,
      and never while the window is closed. Which of them is chosen is shown by
      the cell that is `chosen`. An older log that is not on the card yet is
@@ -472,7 +472,7 @@
      for the systems it runs.
 
      Two kinds of thing, and they differ in cost and in kind. The emulator is a
-     Debian package with a handful of steps around it and takes a minute. A
+     package with a handful of steps around it and takes a minute. A
      system is a two gigabyte disk that arrives as an archive of a few tens of
      megabytes, and it takes several. Which of the systems that are here the
      machine actually boots is not an installation at all and is not in this

@@ -4,7 +4,7 @@
  * The request that asks for the restart comes back long before the board goes
  * down, and a status that fails while the board is away says only that it is
  * away. So what tells the page the board is back is a status from another
- * boot. The kernel also says in every status that a restart or a switching off
+ * boot. A backend may also say in every status that a restart or a switching off
  * is under way (`power`), whoever asked for it, and the page then waits the
  * same way.
  *
@@ -99,7 +99,7 @@ test("a status that announces a switching off says the board switches off", () =
   assert.ok(busy().every((line) => line === t("busy.board-poweroff")));
 });
 
-test("an announcement the kernel takes back ends what it started", () => {
+test("an announcement the backend takes back ends what it started", () => {
   layThePage();
   board.wireBoard();
   system.end();
@@ -211,7 +211,7 @@ test("a status without the announcement leaves a restart asked for here standing
   board.wireBoard();
 
   await restart();
-  /* The Python service sends no `power` at all. What is taken off announced
+  /* A backend may send no `power` at all. What is taken off announced
      nothing either, so the restart standing is the one asked for here. */
   const { power, ...withoutPower } = RUNNING;
   assert.equal(power, null);

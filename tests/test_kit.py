@@ -12,11 +12,11 @@ import re
 import pytest
 from PIL import Image
 
-from conftest import INTERFACE
+from conftest import DESIGN, INTERFACE, KIT
 
 #: The builder, loaded from where it lives rather than installed. It writes
 #: nothing when it is imported.
-BUILDER = INTERFACE.parent.parent / "design" / "build.py"
+BUILDER = DESIGN / "build.py"
 
 
 @pytest.fixture(scope="module")
@@ -211,7 +211,7 @@ FIRST_OF_A_SELECTOR = re.compile(r"^\s*([.#\w\[][^\s,{>+~]*)", re.M)
 def kit_classes():
     """@returns set of every class the kit's scripts put on an element."""
     found = set()
-    for source in (INTERFACE.parent.parent / "design" / "kit").glob("*.js"):
+    for source in (KIT).glob("*.js"):
         for names in BUILT_BY_THE_KIT.findall(source.read_text(encoding="utf-8")):
             found.update(names.split())
     return found

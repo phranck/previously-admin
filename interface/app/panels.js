@@ -10,7 +10,7 @@ import { Art, say } from "./words.js";
 /** @typedef {import("../answers.js").SessionAnswer} SessionAnswer */
 /** @typedef {import("../answers.js").Said} Said */
 
-/** What the kernel's admin names a claim that did not bring the code its
+/** What a backend names a claim that did not bring the code its
  *  screen shows, or brought another one. */
 const CLAIM_CODE_REFUSED = "claim.code-refused";
 
@@ -121,8 +121,8 @@ function claimOrSignIn(why, state) {
 /**
  * The sentence for what the service refused with, where it names a reason.
  * @param {Response} answer - What the service answered.
- * @param {string} otherwise - What to say where it names none, as the Python
- *   service refuses.
+ * @param {string} otherwise - What to say where it names none, as a backend
+ *   that refuses without a reason does.
  * @returns {Promise<string>} The catalog's sentence for the reason, or
  *   `otherwise`.
  */
@@ -195,8 +195,8 @@ function askForTheCode(complaint) {
  *   so the rule lives where it is enforced.
  * @returns {Promise<boolean>} Whether one was set.
  *
- * The kernel's admin claims a machine only with the code its screen shows
- * (P132), and the Python service knows no code. So the password goes alone
+ * One backend claims a machine only with the code its screen shows, and
+ * another knows no code. So the password goes alone
  * first, and the code is asked for where the service refuses for want of it,
  * then sent with the same password on every try after that.
  */

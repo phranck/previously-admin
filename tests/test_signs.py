@@ -13,11 +13,11 @@ from PIL import Image
 
 import pytest
 
-from conftest import INTERFACE
+from conftest import DESIGN
 
 #: The tool, loaded from where it lives rather than installed. It writes
 #: nothing when it is imported.
-DRAWER = INTERFACE.parent.parent / "design" / "signs.py"
+DRAWER = DESIGN / "signs.py"
 
 
 @pytest.fixture(scope="module")

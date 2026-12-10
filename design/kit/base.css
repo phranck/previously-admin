@@ -206,8 +206,8 @@
   /* Its colors in the three states NeXTSTEP draws, each its lit line, its
      face, its shadow and its title. The key window, the one typing goes to:
      a black face lit light gray. The main window while a panel is key: a dark
-     gray face, its shadow black, which the bare-metal fork's F12 menu draws
-     for its front panel while the keyboard is in the menu. Every other
+     gray face, its shadow black, which a menu drawn by the backend itself
+     takes for its front panel while the keyboard is in the menu. Every other
      window: a light gray face lit white, under a black title. */
   --title-key-light: var(--light);
   --title-key-face: var(--black);

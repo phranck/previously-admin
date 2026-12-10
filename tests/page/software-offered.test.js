@@ -1,8 +1,7 @@
 /**
  * The Software module of Preferences on a backend that has a software catalog
- * and on one that has not, as the status says it in `capabilities`: the
- * kernel's admin answers `{"software": true}`, and the Python service
- * `{"software": false}`.
+ * and on one that has not, as the status says it in `capabilities`:
+ * `{"software": true}` or `{"software": false}`.
  *
  * Where there is no catalog, the module has no cell in Preferences, the module
  * kept in this browser gives way to Localization without being forgotten, and
@@ -18,7 +17,7 @@ import { answering, json, layThePage, never } from "./page.js";
 /** Where the page reads the catalog, `Software.Keep` in `service.js`. */
 const CATALOG = "/api/software";
 
-/** A catalog with nothing in it, as the kernel's admin answers one. */
+/** A catalog with nothing in it, as a backend answers one. */
 const EMPTY_CATALOG = {
   entries: [], removed: [], groups: [], systems: [], booted: null, room: null, download: null,
 };

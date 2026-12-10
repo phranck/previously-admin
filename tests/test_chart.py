@@ -12,10 +12,10 @@ import re
 
 import pytest
 
-from conftest import INTERFACE
+from conftest import INTERFACE, KIT
 
 #: The chart's own stylesheet in the kit.
-CHART_CSS = INTERFACE.parent.parent / "design" / "kit" / "chart.css"
+CHART_CSS = KIT / "chart.css"
 
 #: The sizes the interface offers, as interface/app/size.js lists them.
 SIZES = (1, 1.25, 1.5, 1.75, 2)
@@ -54,7 +54,7 @@ def test_the_grid_is_stated():
 
 
 #: Every stylesheet the page is drawn with apart from the chart's own.
-STYLESHEETS = [path for path in (INTERFACE.parent.parent / "design" / "kit").glob("*.css")
+STYLESHEETS = [path for path in (KIT).glob("*.css")
                if path.name != "chart.css"] + [INTERFACE / "app.css"]
 
 #: The class a chart gives its lamps, as chart.js writes it.
@@ -84,7 +84,7 @@ def test_nothing_else_styles_a_chart_lamp():
 
 def test_the_class_that_clashed_is_caught():
     """So this test is known to see the clash it guards against."""
-    assert rules_for("lamp", (INTERFACE.parent.parent / "design" / "kit" / "panel.css")
+    assert rules_for("lamp", (KIT / "panel.css")
                      .read_text(encoding="utf-8"))
 
 

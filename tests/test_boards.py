@@ -10,11 +10,11 @@ import re
 
 import pytest
 
-from conftest import INTERFACE
+from conftest import DESIGN
 
 #: The tool, loaded from where it lives rather than installed. It writes
 #: nothing when it is imported.
-DRAWER = INTERFACE.parent.parent / "design" / "boards.py"
+DRAWER = DESIGN / "boards.py"
 
 
 @pytest.fixture(scope="module")
