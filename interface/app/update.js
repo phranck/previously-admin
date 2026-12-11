@@ -342,12 +342,23 @@ function wireTheUpdate() {
      middle, and the page that comes back to it has to be able to say what
      happened rather than showing the state from before. */
   let ticks = 0;
-  setInterval(() => {
-    if (!mayPoll() || noUpdateSource) return;
+  /* A look waits for the one before it. The replacement restarts the board,
+     and a look into its absence waits `READ_TIMEOUT_MS` (`service.js`); one
+     every `WATCHING_MS` on top would hold every connection a browser keeps to
+     the board and leave none for the status poll that hears it come back. */
+  let looking = false;
+  setInterval(async () => {
+    if (looking || !mayPoll() || noUpdateSource) return;
     ticks += 1;
     const busy = replacing();
     if (!busy && ticks % EVERY_FOURTH !== 0) return;
-    if (!window_.hidden || busy) refreshTheUpdate(false);
+    if (window_.hidden && !busy) return;
+    looking = true;
+    try {
+      await refreshTheUpdate(false);
+    } finally {
+      looking = false;
+    }
   }, WATCHING_MS);
 
   /* Open already, which is where the desk came back with it open. That is an
@@ -357,6 +368,7 @@ function wireTheUpdate() {
 
 export {
   UPDATE,
+  WATCHING_MS,
   NO_UPDATE_SOURCE,
   askAboutUpdates,
   hasAnUpdateSource,

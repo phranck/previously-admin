@@ -6,6 +6,7 @@ import { NxChart, NxLeds } from "../nextstep.js";
 import { t } from "../strings.js";
 import { byId, show, targetName, theWindow } from "./page.js";
 import { modelOf, showBoard } from "./pi.js";
+import { READ_TIMEOUT_MS } from "./service.js";
 import { NOTHING, costOf, decimal, memoryInUse, say } from "./words.js";
 
 /** @typedef {import("../answers.js").ActivityAnswer} ActivityAnswer */
@@ -23,7 +24,7 @@ const STREAM = "/api/activity/stream";
  */
 async function readTheStreamRefusal() {
   try {
-    const answer = await fetch(STREAM);
+    const answer = await fetch(STREAM, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
     if (answer.ok) {
       try { await answer.body?.cancel(); } catch { /* The stream is already gone. */ }
       return null;
@@ -41,6 +42,26 @@ async function readTheStreamRefusal() {
  *  it for good, such as one that refused it for having too many open. A stream
  *  that only broke is opened again by the browser itself. */
 const AGAIN_MS = 5000;
+
+/** How long the stream may say nothing before it is taken as lost, in
+ *  milliseconds. The service sends `cores` five times a second, so this is
+ *  twenty-five readings missed. A link that dropped without a word, across a
+ *  sleep of the computer or a lost Wi-Fi, brings neither an end nor an error,
+ *  and the board answers from the same boot afterwards, so nothing else opens
+ *  the stream again. */
+const STREAM_SILENT_MS = 5000;
+
+/** How often the open stream is looked at for silence, in milliseconds. */
+const SILENCE_LOOK_MS = 1000;
+
+/** When the open stream last said something, or was opened, by the page's
+ *  clock; 0 before the first stream. */
+let heardAt = 0;
+
+/** The look for silence, which runs from the first stream until the window
+ *  closes; null while it does not.
+ *  @type {ReturnType<typeof setInterval> | null} */
+let silenceLook = null;
 
 /** Which window this is, as the markup and the Apps folder name it. */
 const ACTIVITY = "activity";
@@ -80,7 +101,8 @@ let lastReading = null;
  * A reading is drawn the moment it arrives. A stream that breaks says so in
  * the window and is opened again by the browser on its own; one the service
  * closed for good is opened again from here a few seconds later, for as long
- * as the window stays open.
+ * as the window stays open. One that says nothing for `STREAM_SILENT_MS` is
+ * closed and opened again from here as well (`lookForSilence`).
  */
 function openTheStream() {
   const window_ = theWindow(ACTIVITY);
@@ -94,10 +116,13 @@ function openTheStream() {
 
   const opened = new EventSource(STREAM);
   stream = opened;
+  heardAt = Date.now();
+  silenceLook ??= setInterval(lookForSilence, SILENCE_LOOK_MS);
   /* The rest comes twice a second and takes the charts on; the cores come
      five times a second. Each is laid over what is already known, so the
      window always draws one whole reading. */
   opened.addEventListener("rest", (event) => {
+    heardAt = Date.now();
     /** @type {Omit<ActivityAnswer, "cores">} */
     const rest = JSON.parse(event.data);
     lastReading = { cores: null, ...lastReading, ...rest };
@@ -105,6 +130,7 @@ function openTheStream() {
     drawActivity(lastReading);
   });
   opened.addEventListener("cores", (event) => {
+    heardAt = Date.now();
     /** @type {Pick<ActivityAnswer, "cores">} */
     const { cores } = JSON.parse(event.data);
     if (!lastReading) return;
@@ -121,10 +147,25 @@ function openTheStream() {
   });
 }
 
-/** Closes the stream, which is what the service is waiting for to stop. */
+/**
+ * Closes the stream and opens a new one where the open stream has said
+ * nothing for `STREAM_SILENT_MS`.
+ *
+ * Called every `SILENCE_LOOK_MS` while the window is open. A stream the browser
+ * is opening again, or one whose refusal is being read, says nothing as well,
+ * and a new stream is the right answer to both.
+ */
+function lookForSilence() {
+  if (stream && Date.now() - heardAt > STREAM_SILENT_MS) openTheStreamAgain();
+}
+
+/** Closes the stream, which is what the service is waiting for to stop, and
+ *  ends the look for silence. */
 function closeTheStream() {
   stream?.close();
   stream = null;
+  if (silenceLook !== null) clearInterval(silenceLook);
+  silenceLook = null;
 }
 
 /**
@@ -297,6 +338,7 @@ function wireActivity() {
 }
 
 export {
+  STREAM_SILENT_MS,
   chartActivity,
   openTheStreamAgain,
   redrawActivity,
