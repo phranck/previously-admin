@@ -826,6 +826,10 @@ export interface OutputSound {
 export interface PiAnswer {
   /** The version answering, build included. */
   version: string;
+  /** What the product answering is called, which the panel about this tool
+   *  is titled. Absent from a backend that does not say, which the panel
+   *  calls Previously. */
+  product?: string;
   /** The device tree's description of the board, for a person to read. */
   model: string | null;
   /** The service's name for the board out of hardware.BOARDS, such as "pi5",

@@ -290,6 +290,7 @@ export const de = {
   "button.use": "Übernehmen",
   "about.tagline": "Der schnellste Weg, NeXTSTEP auf deinem Raspberry Pi zum Laufen zu bringen.",
   "about.version": "Version {version}",
+  "about.interface": "Web Admin {version}",
   "about.copyright": "Copyright © {year} {holder}",
   "about.holder": "LAYERED",
   "about.made": "Previously wurde mit ❤️ in Bregenz am Bodensee, Österreich, entwickelt.",

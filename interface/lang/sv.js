@@ -290,6 +290,7 @@ export const sv = {
   "button.use": "Använd",
   "about.tagline": "Det snabbaste sättet att få igång NeXTSTEP på din Raspberry Pi.",
   "about.version": "Version {version}",
+  "about.interface": "Web Admin {version}",
   "about.copyright": "Copyright © {year} {holder}",
   "about.holder": "LAYERED",
   "about.made": "Previously utvecklades med ❤️ i Bregenz vid Bodensjön i Österrike.",
