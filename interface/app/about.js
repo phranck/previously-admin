@@ -7,9 +7,12 @@ import { appName } from "./viewer.js";
 import { released } from "./words.js";
 import { NxAsk, deskIsNew } from "../nextstep.js";
 import { t } from "../strings.js";
+import { INTERFACE_VERSION } from "../version.js";
 
 /** @typedef {import("../answers.js").ApplicationEntry} ApplicationEntry */
 
+/** What the panel about this tool is titled where the backend names no
+ *  product of its own. */
 const PRODUCT = "Previously";
 
 /** Where whoever holds the copyright can be read about. */
@@ -23,6 +26,9 @@ const HOLDER_SITE = "https://layered.work";
  * @param {string | undefined} about.version - Its version, or nothing where
  *   it is not known, which `released` shows as no number rather than a guess.
  * @param {string} [about.subtitle] - A line under the name.
+ * @param {string[]} [about.besides] - Lines between the version and the
+ *   copyright, each naming another part with its own version; none by
+ *   default.
  * @param {string[]} [about.more] - Paragraphs after the version and the
  *   copyright.
  * @returns {Promise<void>}
@@ -30,13 +36,13 @@ const HOLDER_SITE = "https://layered.work";
  * One shape for this tool and for every application in it, which is the shape
  * of NeXTSTEP's Info panel: the name, the icon, the version and the copyright.
  */
-async function tellAbout({ icon, name, version, subtitle, more = [] }) {
+async function tellAbout({ icon, name, version, subtitle, besides = [], more = [] }) {
   await byId("ask", NxAsk).tell({
     icon,
     name,
     subtitle,
     text: [
-      versionAndCopyright(t("about.version", { version: released(version) })),
+      versionAndCopyright([t("about.version", { version: released(version) }), ...besides]),
       ...more,
     ],
     confirm: t("about.ok"),
@@ -47,18 +53,22 @@ async function tellAbout({ icon, name, version, subtitle, more = [] }) {
  * Says what this tool is, and waits until that has been read.
  * @returns {Promise<void>}
  *
- * The name and the icon, what the tool is for under the name, then the
- * version and the copyright, and where it was made. The version is the
- * service's own answer rather than a line written here, so what this panel
- * says and what the Raspberry Pi window says cannot drift apart.
+ * The product's name and the icon, what the tool is for under the name, then
+ * the product's version, the interface's own version, the copyright, and
+ * where it was made. The name and the product's version are the backend's own
+ * answer rather than lines written here, so what this panel says and what the
+ * Raspberry Pi window says cannot drift apart, and this interface names no
+ * backend. The interface's version is its own, because every backend serves
+ * the same interface.
  */
 async function showWhatThisIs() {
-  const version = (await ask("/api/pi"))?.version;
+  const pi = await ask("/api/pi");
   await tellAbout({
     icon: "Previously",
-    name: PRODUCT,
-    version,
+    name: pi?.product || PRODUCT,
+    version: pi?.version,
     subtitle: t("about.tagline"),
+    besides: [t("about.interface", { version: released(INTERFACE_VERSION) })],
     more: [t("about.made")],
   });
 }
@@ -80,12 +90,13 @@ function showWhatItIs(application) {
 }
 
 /**
- * The version and, on the line under it, the copyright, with whoever holds it
- * leading to their own site.
- * @param {string} versionLine - The version, as a sentence already.
+ * The versions, one to a line, and on the line under them the copyright, with
+ * whoever holds it leading to their own site.
+ * @param {string[]} versionLines - The versions, each as a sentence already,
+ *   the panel's own first.
  * @returns {HTMLParagraphElement}
  *
- * One paragraph with a break in it, because the two belong together and the
+ * One paragraph with breaks in it, because these belong together and the
  * line about where the tool was made stands apart below them.
  *
  * Built here rather than handed over as a sentence, because one word in it is
@@ -93,7 +104,7 @@ function showWhatItIs(application) {
  * entry for the same reason: it is a name, so it is the same in every
  * language, and the sentence around it is not.
  */
-function versionAndCopyright(versionLine) {
+function versionAndCopyright(versionLines) {
   const paragraph = document.createElement("p");
   const holder = document.createElement("a");
   holder.href = HOLDER_SITE;
@@ -108,8 +119,10 @@ function versionAndCopyright(versionLine) {
      current whenever it is read. */
   const copyright = t("about.copyright", { year: new Date().getFullYear() });
   const [before, after] = copyright.split("{holder}");
-  paragraph.append(versionLine, document.createElement("br"),
-                   before ?? "", holder, after ?? "");
+  for (const line of versionLines) {
+    paragraph.append(line, document.createElement("br"));
+  }
+  paragraph.append(before ?? "", holder, after ?? "");
   return paragraph;
 }
 

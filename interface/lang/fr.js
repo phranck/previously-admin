@@ -290,6 +290,7 @@ export const fr = {
   "button.use": "Valider",
   "about.tagline": "Le moyen le plus rapide de faire tourner NeXTSTEP sur votre Raspberry Pi.",
   "about.version": "Version {version}",
+  "about.interface": "Interface d’administration {version}",
   "about.copyright": "Copyright © {year} {holder}",
   "about.holder": "LAYERED",
   "about.made": "Previously a été développé avec ❤️ à Bregenz, au bord du lac de Constance, en Autriche.",

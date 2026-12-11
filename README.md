@@ -21,6 +21,7 @@ This repository holds that interface and everything it is made of. A backend ser
 | Folder or file | What it holds |
 |---|---|
 | `interface/` | The interface as it is written: one module per subject in `app/`, the markup, the stylesheets, the catalogs of its six languages in `lang/`, and the type declarations. |
+| `interface/version.js` | The interface's version, the one place it is written. |
 | `interface/answers.d.ts` | What a backend answers, one type per route of its JSON API. |
 | `interface/events.d.ts` | The events the kit and the page raise. |
 | `web/` | What a backend serves. `make web` builds it out of `interface/`, and nothing in it is written by hand. |
@@ -34,10 +35,10 @@ A backend mounts this repository as a git submodule at a tag and serves the file
 
 ```bash
 git submodule add https://github.com/phranck/previously-admin.git previously-admin
-git -C previously-admin checkout v1.0.0
+git -C previously-admin checkout v1.1.0
 ```
 
-A newer version is a new tag here and a new pin there.
+A newer version is a new tag here and a new pin there. The version is written once, in `interface/version.js`, and the tag names the same number, which `tests/test_version.py` checks. The About panel shows it beside the product and its version, which a backend names in the `product` and `version` members of `GET /api/pi`.
 
 ## Working on it
 

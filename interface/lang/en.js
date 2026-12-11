@@ -303,6 +303,7 @@ export const en = {
   "button.use": "Use",
   "about.tagline": "The fastest way to get NeXTSTEP on your Raspberry Pi up and running.",
   "about.version": "Version {version}",
+  "about.interface": "Admin Interface {version}",
   "about.copyright": "Copyright © {year} {holder}",
   "about.holder": "LAYERED",
   "about.made": "Previously was developed with ❤️ in Bregenz at Lake Constance, Austria.",
