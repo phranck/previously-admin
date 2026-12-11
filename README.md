@@ -38,7 +38,7 @@ git submodule add https://github.com/phranck/previously-admin.git previously-adm
 git -C previously-admin checkout v1.1.0
 ```
 
-A newer version is a new tag here and a new pin there. The version is written once, in `interface/version.js`, and the tag names the same number, which `tests/test_version.py` checks. The About panel shows it beside the product and its version, which a backend names in the `product` and `version` members of `GET /api/pi`.
+A newer version is a new tag here and a new pin there. The version is written once, in `interface/version.js`, and the tag names the same number, which `tests/test_version.py` checks. The About panel shows it as "Web Admin 1.1.0", the same in every language, under the product and its version, which a backend names in the `product` and `version` members of `GET /api/pi`.
 
 ## Working on it
 

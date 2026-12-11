@@ -290,7 +290,7 @@ export const es = {
   "button.use": "Aceptar",
   "about.tagline": "La forma más rápida de poner NeXTSTEP en marcha en tu Raspberry Pi.",
   "about.version": "Versión {version}",
-  "about.interface": "Interfaz de administración {version}",
+  "about.interface": "Web Admin {version}",
   "about.copyright": "Copyright © {year} {holder}",
   "about.holder": "LAYERED",
   "about.made": "Previously se desarrolló con ❤️ en Bregenz, a orillas del lago de Constanza, en Austria.",

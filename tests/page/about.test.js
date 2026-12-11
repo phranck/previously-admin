@@ -30,7 +30,7 @@ const TREE = {
 
 /** What GET /api/pi answers with, as far as the panel about this tool reads
  *  it. Changed by a test that needs another backend. */
-let pi = { version: "0.2.1+3.gabc1234", product: "Previously bm" };
+let pi = { version: "0.2.1+3.gabc1234", product: "Previously BM" };
 
 answering((route) => {
   if (route.startsWith("/api/files")) return Promise.resolve(json(TREE));
@@ -124,11 +124,11 @@ async function readWhatThisIs() {
 }
 
 test("the panel about this tool names the product the backend is, with its release", async () => {
-  pi = { version: "0.2.1+3.gabc1234", product: "Previously bm" };
+  pi = { version: "0.2.1+3.gabc1234", product: "Previously BM" };
 
   const { name, lines } = await readWhatThisIs();
 
-  assert.equal(name, "Previously bm");
+  assert.equal(name, "Previously BM");
   assert.ok(lines.includes(t("about.version", { version: "0.2.1" })), lines);
 });
 
