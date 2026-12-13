@@ -2180,11 +2180,9 @@ nx-slider {
    what the scroller's own trough is filled with, here starting dark at the top
    left as NeXTSTEP's sliders do. Round it runs the slot's single line. */
 nx-slider .trough {
+  /* What the knob's place is a share of: its left edge is counted in per cent
+     of the trough inside its edge. */
   position: relative;
-  /* So the knob's own travel can be stated as a share of the trough. Without
-     it `cqw` would measure whatever container stands further out, and the knob
-     would run off the end. */
-  container-type: inline-size;
   height: var(--slider-height);
   border: var(--edge-border) solid;
   border-image: var(--slot);
@@ -2199,12 +2197,15 @@ nx-slider .knob {
   position: absolute;
   top: 0;
   bottom: 0;
+  /* At the trough's start until the slider's script places it, which writes
+     its step's share of the trough less the knob here (`travelTo()` in
+     `slider.js`). */
   left: 0;
   width: var(--slider-knob-width);
   background: var(--slider-knob);
-  /* Moved with a transform, so traveling between two steps costs the
-     compositor and nothing else. */
-  transition: transform var(--slide-time, 120ms) ease-out;
+  /* It travels from one step to the next rather than appearing there, so the
+     eye follows which way the value went. */
+  transition: left var(--slide-time, 120ms) ease-out;
 }
 
 /* While it is being dragged it follows the pointer, and a transition there

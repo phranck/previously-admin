@@ -30,6 +30,35 @@ function shown(slider) {
   };
 }
 
+/** Where a slider's knob stands, as the slider writes its left edge: a share
+ *  of the trough less the knob, in per cent of the trough. */
+const KNOB_PLACE = /^calc\(\(100% - var\(--slider-knob-width\)\) \* ([\d.]+)\)$/;
+
+/**
+ * How far along its travel a slider's knob stands.
+ * @param {Element} slider
+ * @returns {number} The share of the trough less the knob that lies left of
+ *   the knob, from 0 at the start to 1 at the end, or NaN where the knob is
+ *   placed some other way.
+ */
+function knobShare(slider) {
+  const knob = /** @type {HTMLElement} */ (slider.querySelector(".knob"));
+  const placed = KNOB_PLACE.exec(knob.style.left);
+  return placed ? Number(placed[1]) : NaN;
+}
+
+test("the knob stands inside its trough on every step, at its start on the first and at its end on the last", () => {
+  const slider = lay(`<nx-slider></nx-slider>`);
+  slider.options = STEPS;
+
+  const shares = STEPS.map((step) => {
+    slider.value = step.value;
+    return knobShare(slider);
+  });
+
+  assert.deepEqual(shares, Array.from(STEPS.keys(), (at) => at / (STEPS.length - 1)));
+});
+
 test("a slider filled in on the page shows what it was given", () => {
   const slider = lay(`<nx-slider></nx-slider>`);
 

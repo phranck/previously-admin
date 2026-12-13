@@ -183,6 +183,23 @@ def test_every_property_a_script_names_is_declared(build):
     assert sorted(named - declared) == []
 
 
+#: A length counted in a size container's own measure, such as `100cqw`.
+CONTAINER_LENGTH = re.compile(r"(?<![\w-])\d*\.?\d+cq(?:w|h|i|b|min|max)\b")
+
+
+def test_nothing_is_placed_in_a_containers_units(build):
+    """The desk is drawn larger with CSS zoom, and WebKit 27.2 puts that zoom
+    into a length in container units twice: at 125% a trough 404 px wide
+    answers `100cqw` with 505 of the same pixels, where `100%` answers 404. A
+    slider's knob placed by such a length stands past the end of its trough at
+    every size but 100%. So the stylesheets and the styles the scripts write
+    measure in per cent of a box, which zoom reaches once."""
+    written = stylesheets(build) + build.script()
+    assert "nx-slider" in written, "the kit holds nothing this can read"
+
+    assert CONTAINER_LENGTH.findall(written) == []
+
+
 def test_every_part_of_the_kit_has_a_source(build):
     """A part named in the table with neither a stylesheet nor a script is a
     line nobody ever sees fail."""
