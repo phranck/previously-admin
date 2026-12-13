@@ -335,6 +335,18 @@ function sized(bytes, fine) {
   return t(gigabytes ? "size.gb" : "size.mb", { size: figure });
 }
 
+/**
+ * How fast something goes, in the words a person uses.
+ * @param {number} bytes - The bytes it gains in a second.
+ * @returns {string} What `sized` makes of one second's bytes, per second, as
+ *   `size.per-second` writes it: `34.2 MB/s`. The decimal below a gigabyte is
+ *   kept, because a slow card writes less than a megabyte in a second and a
+ *   whole figure would call that nothing.
+ */
+function perSecond(bytes) {
+  return t("size.per-second", { size: sized(bytes, true) });
+}
+
 /** Megabytes in a gigabyte of memory. Memory is counted in powers of two, which
  *  is how the backend reports it and how a board is sold: a 4 GB Pi 5 reports
  *  4049 MB, which is 4.0 GB this way and 4.2 the way a disk is counted. */
@@ -408,6 +420,7 @@ export {
   modelOf,
   nameOf,
   named,
+  perSecond,
   released,
   say,
   screenOf,

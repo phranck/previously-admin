@@ -592,7 +592,11 @@ export const en = {
   "installer.not-started": "Not started",
   "installer.not-started.why": "The Pi has not started it. Nothing has changed, and it can be asked again.",
   "installer.doing.fetching": "Downloading {done} of {of}.",
-  "installer.doing.unpacking": "Unpacking {done} of {of}.",
+  /* `{rate}` is `installer.doing.rate` where the page knows how fast the part
+     goes, and nothing where it does not, so the sentence then ends after
+     `{of}`. Only a sentence with that place says a rate. */
+  "installer.doing.unpacking": "Unpacking {done} of {of}{rate}.",
+  "installer.doing.rate": " ({rate})",
   "installer.doing.copying": "Copying {done} of {of}.",
   "installer.doing.checking": "Checking what arrived.",
   "installer.doing.installing": "Putting it in place.",
@@ -610,6 +614,9 @@ export const en = {
   "installer.undone": "Put back: {steps}.",
   "size.mb": "{size} MB",
   "size.gb": "{size} GB",
+  /* A rate: `{size}` is one second's bytes as `size.mb` or `size.gb` words
+     them. */
+  "size.per-second": "{size}/s",
   "button.install": "Install",
   "button.update": "Update",
   "button.fetch": "Download",

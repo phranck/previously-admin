@@ -76,6 +76,71 @@ test("the words name the step of how many, and what a part is doing", () => {
     .startsWith(`${t("installer.step", { done: 2, of: 4 })} `));
 });
 
+/** A megabyte, as the interface counts one. */
+const MB = 1e6;
+
+/** What the Installer is told beside a run, as GET /api/setup answers. */
+const SETUP = {
+  systems: [], default: "nextstep-3.3", needs: 0, room: null,
+  emulator: { here: true, version: "4.3", newest: "4.3", newer: false },
+};
+
+/**
+ * A system unpacking, as a fetch writes it at its second step of four.
+ * @param {number} megabytes - How much of its two gigabytes is done.
+ * @returns {object} The record.
+ */
+function unpacking(megabytes) {
+  return {
+    ...RUNNING, do: "fetch", started_at: 1791800900, step: "system",
+    part: { done: megabytes * MB, of: 2000 * MB, doing: "unpacking" },
+  };
+}
+
+test("the words say how fast a part unpacks, before the full stop", () => {
+  assert.equal(howFar(unpacking(412), 34.2 * MB),
+               "Step 2 of 4. Unpacking 412 MB of 2 GB (34.2 MB/s).");
+});
+
+test("the words read as they did where no rate is known", () => {
+  assert.equal(howFar(unpacking(412)), "Step 2 of 4. Unpacking 412 MB of 2 GB.");
+  assert.equal(howFar(unpacking(412), null), "Step 2 of 4. Unpacking 412 MB of 2 GB.");
+});
+
+for (const doing of ["fetching", "copying"]) {
+  test(`the words say no rate for a part that is ${doing}`, () => {
+    const progress = { ...unpacking(412), part: { ...unpacking(412).part, doing } };
+
+    assert.equal(howFar(progress, 34.2 * MB), howFar(progress));
+    assert.ok(!howFar(progress).includes("{"), howFar(progress));
+  });
+}
+
+test("the Installer says how fast a system unpacks, from one look to the next", (context) => {
+  let now = 0;
+  context.mock.method(globalThis.performance, "now", () => now);
+  layThePage();
+  const note = () => document.getElementById("installer-note").textContent;
+
+  installer.drawTheInstaller({ ...SETUP, progress: unpacking(400) });
+  assert.equal(note(), "Step 2 of 4. Unpacking 400 MB of 2 GB.");
+
+  now = 2000;
+  installer.drawTheInstaller({ ...SETUP, progress: unpacking(468) });
+  assert.equal(note(), "Step 2 of 4. Unpacking 468 MB of 2 GB (34 MB/s).");
+});
+
+test("the update says no rate", () => {
+  layThePage();
+  const reading = { installed: "1.5.2", published: "1.5.3", newer: true };
+
+  update.drawTheUpdate({ ...reading, progress: unpacking(400) });
+  update.drawTheUpdate({ ...reading, progress: unpacking(468) });
+
+  assert.equal(document.getElementById("pi-update-note").textContent,
+               `${t("setup.step.system")} Step 2 of 4. Unpacking 468 MB of 2 GB.`);
+});
+
 test("the Installer says a refused request was not started", () => {
   layThePage();
 

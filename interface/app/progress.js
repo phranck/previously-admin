@@ -5,11 +5,12 @@
  * how many, and for a step that knows, how much of how much it has done. Each
  * window says that in the same words and fills its trough the same way, and
  * keeps to itself what it shows around them, such as the step's name and when
- * the trough is there at all.
+ * the trough is there at all. How fast a part goes is not in the record. A
+ * window that measures it (`rate.js`) hands the rate over with the record.
  */
 
 import { t } from "../strings.js";
-import { sized } from "./words.js";
+import { perSecond, sized } from "./words.js";
 
 /** @typedef {import("../answers.js").SetupProgress} SetupProgress */
 
@@ -33,22 +34,30 @@ function shareDone(progress) {
 }
 
 /**
- * Says which step of how many, and what that step is doing at this moment and
- * how much of how much.
+ * Says which step of how many, and what that step is doing at this moment,
+ * how much of how much, and how fast where that is known.
  * @param {SetupProgress} progress - What the helper wrote of a run going on.
+ * @param {number | null} [rate] - The bytes the part gains in a second, as a
+ *   meter of `rate.js` answers, or null where no rate is known, which is also
+ *   what leaving it out means.
  * @returns {string} The sentences, parted by a space; the step's alone where
- *   it says nothing of a part.
+ *   it says nothing of a part. A part's sentence says the rate where the
+ *   catalog gives it a place for one (`{rate}`), which is the sentence for
+ *   unpacking, and without a rate it ends where it would without the place.
  *
  * One step can fetch, unpack and then move, and a bar on its own says none of
  * that.
  */
-function howFar(progress) {
+function howFar(progress, rate) {
   return [
     t("installer.step", { done: progress.done, of: progress.of }),
     progress.part
       ? t(`installer.doing.${progress.part.doing}`, {
           done: sized(progress.part.done, true),
           of: sized(progress.part.of, true),
+          rate: rate === null || rate === undefined
+            ? ""
+            : t("installer.doing.rate", { rate: perSecond(rate) }),
         })
       : "",
   ].filter(Boolean).join(" ");
