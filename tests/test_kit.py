@@ -200,6 +200,62 @@ def test_nothing_is_placed_in_a_containers_units(build):
     assert CONTAINER_LENGTH.findall(written) == []
 
 
+#: The rule that lays out the shortcut letter of a menu's entry, by its selector.
+SHORTCUT_LETTER = "nx-menu-item .key"
+
+#: The column a menu's shortcut letters stand centered in, and the least
+#: distance between an entry's words and that column.
+SHORTCUT_COLUMN = "--shortcut-column"
+SHORTCUT_GAP = "--shortcut-gap"
+
+#: The body of a `:root` rule, where the kit declares its measures.
+ROOT_RULE = re.compile(r":root\s*\{([^}]*)\}")
+
+
+def declared_by(css, selector):
+    """What the rules for exactly one selector declare.
+
+    @param css - Stylesheets without comments.
+    @param selector - A rule's whole selector, as the stylesheet writes it.
+    @returns dict from each property to its value, empty where no rule has
+        that selector.
+    """
+    found = {}
+    for block in css.split("}"):
+        head, _, body = block.partition("{")
+        if head.strip() != selector:
+            continue
+        for declaration in body.split(";"):
+            name, colon, value = declaration.partition(":")
+            if colon:
+                found[name.strip()] = value.strip()
+    return found
+
+
+def test_a_menus_shortcut_letters_stand_centered_in_a_column_of_their_own(build):
+    """A letter's box that is as wide as its letter and pushed against the
+    entry's inside leaves nothing between the words and the letter in the
+    entry that decides the menu's width, which reads `About NeXTstation Turbo
+    Colora`, and puts every letter's center half its own width before one
+    shared right edge. So the box is as wide as the column whatever its letter
+    is, centers the letter, and keeps the gap on the side of the words.
+
+    Both lengths are whole pixels in `:root`, because a backend that draws
+    the menu itself reads the kit's measures there and reads nothing else."""
+    css = stylesheets(build)
+    letter = declared_by(css, SHORTCUT_LETTER)
+    assert letter, "the stylesheet lays out no shortcut letter this can read"
+
+    assert letter.get("width") == f"var({SHORTCUT_COLUMN})"
+    assert letter.get("justify-content") == "center"
+    assert letter.get("padding-left") == f"var({SHORTCUT_GAP})"
+
+    measures = dict(TOKEN.findall(" ".join(ROOT_RULE.findall(css))))
+    for name in (SHORTCUT_COLUMN, SHORTCUT_GAP):
+        pixels = PIXELS.fullmatch(measures.get(name, ""))
+        assert pixels and int(pixels.group(1)) > 0, name
+
+
 def test_every_part_of_the_kit_has_a_source(build):
     """A part named in the table with neither a stylesheet nor a script is a
     line nobody ever sees fail."""

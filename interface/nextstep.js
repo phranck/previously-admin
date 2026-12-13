@@ -1967,7 +1967,8 @@ class NxMenu extends HTMLElement {
  * Tab order, so each one starts out of it unless the menu has already chosen
  * it.
  * @attr opens - The name of an nx-window.
- * @attr key - The letter shown on the right.
+ * @attr key - The shortcut's letter, shown centered in the column of letters
+ *   at the entry's right. An entry without it keeps no such column.
  * @attr disabled - Greys it. Said to assistive technology as well, through
  *   `aria-disabled`, which follows it whenever the page sets or clears it.
  */
