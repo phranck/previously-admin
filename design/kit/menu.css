@@ -58,7 +58,8 @@ nx-menu .title {
 
 nx-menu-item {
   /* Whatever an entry carries stays together on the left. The shortcut letter
-     takes itself to the right edge, which is what its own margin does. */
+     takes itself to the column at the right, which is what its own margin
+     does. */
   justify-content: flex-start;
   gap: 0;
   /* One line each. An entry is one row tall, so a wrapped one writes over the
@@ -120,6 +121,25 @@ nx-menu[context] {
 }
 nx-menu[context] .title { cursor: default; }
 
-/* Pushed to the right edge on its own, so an entry carrying a picture keeps
-   the picture and its words together on the left. */
-nx-menu-item .key { margin-left: auto; }
+/* A shortcut's letter stands in a column at the entry's right, which ends
+   where the entry's inset begins. The column is --shortcut-column wide
+   whatever the letter is, and the letter is centered in it, so the narrow i
+   and the wide m of one menu stand on one axis. That is phranck's instruction
+   of 13 December 2026. A letter wider than the column runs over both its
+   sides alike, which the centering of a flex container does and the
+   centering of a line of text does not.
+
+   The box begins with --shortcut-gap of padding, so the entry that decides
+   the menu's width keeps its words that far from the column. Its margin takes
+   whatever room a shorter entry leaves, so an entry carrying a picture keeps
+   the picture and its words together on the left. An entry without a letter
+   has no such box and keeps no column. */
+nx-menu-item .key {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  box-sizing: content-box;
+  width: var(--shortcut-column);
+  padding-left: var(--shortcut-gap);
+  margin-left: auto;
+}

@@ -243,6 +243,15 @@
   --entry-inset-end: 7px;
   --mark-size: 16px;
   --mark-gap: 6px;
+  /* The column a menu's shortcut letters stand in, measured off the menus of
+     Edit and Preferences in design/grabs/. Their letters p, h and q are 5 px
+     of ink each and end 8 px before the menu's outer right edge, where an
+     entry's inset begins. In Edit's menu the words of the longest entry,
+     Windows, end 10 px before the letters. A letter is centered in the column
+     (menu.css), where NeXTSTEP begins it at the column's left, which is the
+     same place for a letter as wide as those three. */
+  --shortcut-column: 5px;
+  --shortcut-gap: 10px;
   /* A menu's title, measured off the Workspace menu: a raised cell like each
      entry, its white line on top, then a window's black bar of 19 rows and
      its two rows of shadow, 22 rows in all. */
@@ -773,7 +782,8 @@ nx-menu .title {
 
 nx-menu-item {
   /* Whatever an entry carries stays together on the left. The shortcut letter
-     takes itself to the right edge, which is what its own margin does. */
+     takes itself to the column at the right, which is what its own margin
+     does. */
   justify-content: flex-start;
   gap: 0;
   /* One line each. An entry is one row tall, so a wrapped one writes over the
@@ -835,9 +845,28 @@ nx-menu[context] {
 }
 nx-menu[context] .title { cursor: default; }
 
-/* Pushed to the right edge on its own, so an entry carrying a picture keeps
-   the picture and its words together on the left. */
-nx-menu-item .key { margin-left: auto; }
+/* A shortcut's letter stands in a column at the entry's right, which ends
+   where the entry's inset begins. The column is --shortcut-column wide
+   whatever the letter is, and the letter is centered in it, so the narrow i
+   and the wide m of one menu stand on one axis. That is phranck's instruction
+   of 13 December 2026. A letter wider than the column runs over both its
+   sides alike, which the centering of a flex container does and the
+   centering of a line of text does not.
+
+   The box begins with --shortcut-gap of padding, so the entry that decides
+   the menu's width keeps its words that far from the column. Its margin takes
+   whatever room a shorter entry leaves, so an entry carrying a picture keeps
+   the picture and its words together on the left. An entry without a letter
+   has no such box and keeps no column. */
+nx-menu-item .key {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  box-sizing: content-box;
+  width: var(--shortcut-column);
+  padding-left: var(--shortcut-gap);
+  margin-left: auto;
+}
 
 /* --- nx-popup ----------------------------------------------------------- */
 
@@ -4469,7 +4498,8 @@ class NxMenu extends HTMLElement {
  * Tab order, so each one starts out of it unless the menu has already chosen
  * it.
  * @attr opens - The name of an nx-window.
- * @attr key - The letter shown on the right.
+ * @attr key - The shortcut's letter, shown centered in the column of letters
+ *   at the entry's right. An entry without it keeps no such column.
  * @attr disabled - Greys it. Said to assistive technology as well, through
  *   `aria-disabled`, which follows it whenever the page sets or clears it.
  */

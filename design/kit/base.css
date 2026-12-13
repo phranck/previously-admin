@@ -233,6 +233,15 @@
   --entry-inset-end: 7px;
   --mark-size: 16px;
   --mark-gap: 6px;
+  /* The column a menu's shortcut letters stand in, measured off the menus of
+     Edit and Preferences in design/grabs/. Their letters p, h and q are 5 px
+     of ink each and end 8 px before the menu's outer right edge, where an
+     entry's inset begins. In Edit's menu the words of the longest entry,
+     Windows, end 10 px before the letters. A letter is centered in the column
+     (menu.css), where NeXTSTEP begins it at the column's left, which is the
+     same place for a letter as wide as those three. */
+  --shortcut-column: 5px;
+  --shortcut-gap: 10px;
   /* A menu's title, measured off the Workspace menu: a raised cell like each
      entry, its white line on top, then a window's black bar of 19 rows and
      its two rows of shadow, 22 rows in all. */
