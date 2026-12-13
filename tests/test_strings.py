@@ -223,6 +223,31 @@ def test_every_menu_letter_is_in_the_word_beside_it(language):
                 key, words[key], words[shown])
 
 
+#: The sentence of a part that unpacks, by key. A backend's own installer says
+#: it too, word for word, so it has no place for a rate.
+UNPACKING_SENTENCE = "installer.doing.unpacking"
+
+#: The same sentence for a page that knows how fast the part goes, by key.
+RATED_SENTENCE = "installer.doing.unpacking.rated"
+
+#: The place the second one leaves for the rate.
+RATE_PLACE = "{rate}"
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_an_unpacking_line_says_its_rate_in_brackets_before_its_full_stop(language):
+    """The page says one sentence or the other for the same part, depending on
+    whether it knows a rate. So the one with a rate is the one without, with
+    the rate in brackets in front of its full stop, and nothing else differs
+    between them."""
+    words = catalogue(language)
+    without = words[UNPACKING_SENTENCE]
+
+    assert without.endswith("."), language
+    assert RATE_PLACE not in without, language
+    assert words[RATED_SENTENCE] == "%s (%s)." % (without[:-1], RATE_PLACE), language
+
+
 #: The strings that speak of downloading something, by key: a system, by
 #: the Installer, and Previous, by the Update.
 DOWNLOAD_KEYS = [

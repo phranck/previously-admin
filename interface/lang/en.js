@@ -592,7 +592,12 @@ export const en = {
   "installer.not-started": "Not started",
   "installer.not-started.why": "The Pi has not started it. Nothing has changed, and it can be asked again.",
   "installer.doing.fetching": "Downloading {done} of {of}.",
+  /* A backend's own installer says this sentence word for word, so it stays
+     as it is. The page says the next one in its place where it knows how
+     fast the part goes: the same sentence with `{rate}`, which is
+     `size.per-second`, in brackets before its full stop. */
   "installer.doing.unpacking": "Unpacking {done} of {of}.",
+  "installer.doing.unpacking.rated": "Unpacking {done} of {of} ({rate}).",
   "installer.doing.copying": "Copying {done} of {of}.",
   "installer.doing.checking": "Checking what arrived.",
   "installer.doing.installing": "Putting it in place.",
@@ -610,6 +615,9 @@ export const en = {
   "installer.undone": "Put back: {steps}.",
   "size.mb": "{size} MB",
   "size.gb": "{size} GB",
+  /* A rate: `{size}` is one second's bytes as `size.mb` or `size.gb` words
+     them. */
+  "size.per-second": "{size}/s",
   "button.install": "Install",
   "button.update": "Update",
   "button.fetch": "Download",

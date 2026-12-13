@@ -24,6 +24,7 @@ import { activateTheSystem, fetchTheSystem, forgetTheSystem, installTheEmulator,
 import { wasTaken } from "./outcome.js";
 import { byId, explain, show, theWindow } from "./page.js";
 import { fillTheTrough, howFar } from "./progress.js";
+import { rateMeter } from "./rate.js";
 import { ask, tell } from "./service.js";
 import { isSignedOut, mayPoll } from "./session.js";
 import { Needs, helperIs, hold, holdTheControls } from "./system.js";
@@ -60,6 +61,13 @@ const EVERY_FOURTH = 4;
 /** The last thing /api/setup said, so the window can be drawn again in another
  *  language without asking for it. @type {SetupAnswer | null} */
 let setupState = null;
+
+/** How fast the part of the run going on moves, read off the looks this
+ *  window takes at it every `WATCHING_MS`. The record says how much is done
+ *  and not how fast, so the window measures it. It is handed the record each
+ *  time a run going on is drawn. A draw from what the window kept hands it a
+ *  record it has seen, which leaves its measurement as it was. */
+const partRate = rateMeter();
 
 /** Which system is chosen in the list, by identifier, or null.
  *  @type {string | null} */
@@ -326,9 +334,10 @@ function drawWhatIsBeingInstalled(progress) {
 
   const step = t(`setup.step.${progress.step}`);
   if (running) {
-    /* The step's name above, and how far it has got below and in the bar. */
+    /* The step's name above, and how far it has got below and in the bar,
+       with how fast for a part that unpacks once the meter knows. */
     show("installer-caption", step);
-    show("installer-note", howFar(progress));
+    show("installer-note", howFar(progress, partRate(progress, performance.now())));
     fillTheTrough(byId("installer-fill"), progress);
     return;
   }
