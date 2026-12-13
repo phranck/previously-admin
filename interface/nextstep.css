@@ -871,10 +871,9 @@ nx-menu[context] .title { cursor: default; }
 /* A shortcut's letter stands in a column at the entry's right, which ends
    where the entry's inset begins. The column is --shortcut-column wide
    whatever the letter is, and the letter is centered in it, so the narrow i
-   and the wide m of one menu stand on one axis. That is phranck's instruction
-   of 13 December 2026. A letter wider than the column runs over both its
-   sides alike, which the centering of a flex container does and the
-   centering of a line of text does not.
+   and the wide m of one menu stand on one axis. A letter wider than the
+   column runs over both its sides alike, which the centering of a flex
+   container does and the centering of a line of text does not.
 
    The box begins with --shortcut-gap of padding, so the entry that decides
    the menu's width keeps its words that far from the column. Its margin takes
