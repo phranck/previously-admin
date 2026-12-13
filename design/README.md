@@ -105,7 +105,7 @@ python3 build.py
 
 ## The mark
 
-The mark the About Previously panel shows is the website's, drawn by `site/logo.py` in phranck/previous.li: NeXT's cube with the circuit board in place of the N. `mark.py` fetches its `site/logo.png` from `main` and writes it 192 pixels tall into `../web/parts/Previously.png`, four times the 48 an icon is drawn at. It also copies the website's `site/favicon.ico` into `../web/parts/favicon.ico`, which the admin's page names as the icon of its tab. Run it again whenever the website's mark changes:
+The mark the About Previously panel shows is the website's, drawn by `site/logo.py` in phranck/previous.li: NeXT's cube with the circuit board in place of the N. `mark.py` fetches its `site/logo.png` from `main` and writes it 192 pixels tall into `../web/parts/Previously.png`, four times the 48 an icon is drawn at. It is taller than it is wide, so the panel carries it as a mark rather than as an icon: on its own, whole inside the 48 by 48 an icon takes, with no well round it. It also copies the website's `site/favicon.ico` into `../web/parts/favicon.ico`, which the admin's page names as the icon of its tab. Run it again whenever the website's mark changes:
 
 ```bash
 python3 mark.py

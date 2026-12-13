@@ -13,6 +13,10 @@
  * its field onto the body, and what was typed next went nowhere. That click is
  * the one somebody makes to bring the window forward after dropping an address
  * on it from another window.
+ *
+ * The picture beside the name is an icon in the raised well or a mark that
+ * stands whole with no well round it. happy-dom lays nothing out, so how the
+ * picture is drawn is read off what the kit's stylesheet computes for it.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -254,4 +258,65 @@ test("a panel without a field keeps nothing", async () => {
   const panel = await asking(false);
 
   assert.equal(pressOn(panel.parts.lines).defaultPrevented, false);
+});
+
+/** A panel that only says something, as `tell()` takes it, without its
+ *  picture. */
+const SAID = { name: "Previously", text: ["Version 1."], confirm: "OK" };
+
+/** The size the stylesheet gives a picture it holds whole inside its box. */
+const HELD_WHOLE = "contain";
+
+/** What the stylesheet computes for an item of a row that gives none of its
+ *  width away. */
+const KEEPS_ITS_WIDTH = "0";
+
+/**
+ * Puts up a panel that only says something, and reads how its picture is
+ * drawn.
+ * @param {any} shown - The panel.
+ * @param {{icon: string} | {mark: string}} picture - Which picture it carries,
+ *   as an icon or as a mark.
+ * @returns {Promise<CSSStyleDeclaration>} What the stylesheet computes for the
+ *   picture beside the name, once the panel stands.
+ */
+async function pictureOf(shown, picture) {
+  shown.tell({ ...SAID, ...picture });
+  await opened();
+  return getComputedStyle(shown.parts.icon);
+}
+
+test("a mark stands beside the name whole, with no well round it", async () => {
+  const shown = panel();
+
+  const drawn = await pictureOf(shown, { mark: "Previously" });
+
+  assert.match(drawn.backgroundImage, /Previously/);
+  assert.equal(drawn.borderImageSource, "", "an edge is drawn over the mark");
+  assert.equal(drawn.backgroundSize, HELD_WHOLE);
+  shown.close(true);
+});
+
+test("an icon stands in its raised well, also after a mark stood there", async () => {
+  const shown = panel();
+  await pictureOf(shown, { mark: "Previously" });
+  shown.close(true);
+
+  const drawn = await pictureOf(shown, { icon: "Terminal" });
+
+  assert.match(drawn.backgroundImage, /Terminal/);
+  assert.match(drawn.borderImageSource, /edge-raised/);
+  assert.notEqual(drawn.backgroundSize, HELD_WHOLE);
+  shown.close(true);
+});
+
+test("the picture keeps its width beside a line too long for the row", async () => {
+  const shown = panel();
+
+  for (const picture of [{ mark: "Previously" }, { icon: "Terminal" }]) {
+    const drawn = await pictureOf(shown, picture);
+
+    assert.equal(drawn.flexShrink, KEEPS_ITS_WIDTH, JSON.stringify(picture));
+    shown.close(true);
+  }
 });
