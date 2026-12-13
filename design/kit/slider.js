@@ -125,13 +125,35 @@ class NxSlider extends HTMLElement {
     this.draw();
   }
 
+  /** @returns {number} Which step is the last one, from 0, and 1 on a scale
+   *  of fewer than two steps, so a step's share of the scale is never a
+   *  division by nothing. */
+  get last() {
+    return Math.max(this.steps.length - 1, 1);
+  }
+
+  /**
+   * How far along its trough a step puts the knob.
+   * @param {number} at - Which step, from 0.
+   * @returns {string} A CSS length: that step's share of the room the knob
+   *   travels, which is the box it is used in less the knob itself. It is 0 on
+   *   the first step, and the whole of that room on the last one.
+   *
+   * In per cent of that box, so it is right before the trough has been laid
+   * out and stays right when it changes width. Per cent is also what the
+   * desk's zoom reaches once: WebKit 27.2 multiplies a length in a container's
+   * units by the zoom twice, which `tests/test_kit.py` holds the kit clear of.
+   */
+  travelTo(at) {
+    return `calc((100% - var(--slider-knob-width)) * ${at / this.last})`;
+  }
+
   /** Puts one tick under each step, where that step puts the knob.
    *
    *  A scale of one step draws none, because there is nothing to choose
    *  between and a lone tick would read as a mark somebody could aim at. */
   drawTheTicks() {
     if (!this.ready) return;
-    const last = Math.max(this.steps.length - 1, 1);
     this.ticks.replaceChildren(...(this.steps.length < 2 ? [] :
       this.steps.map((step, at) => {
         const tick = document.createElement("span");
@@ -144,9 +166,8 @@ class NxSlider extends HTMLElement {
         figure.textContent = step.tick ?? "";
         tick.append(figure);
         /* Under the middle of the knob when it stands on this step, which is
-           half a knob in plus that step's share of the room it travels. */
-        tick.style.left =
-          `calc(var(--slider-knob-width) / 2 + (100% - var(--slider-knob-width)) * ${at / last})`;
+           half a knob in plus how far that step puts the knob along. */
+        tick.style.left = `calc(var(--slider-knob-width) / 2 + ${this.travelTo(at)})`;
         return tick;
       })));
   }
@@ -172,15 +193,9 @@ class NxSlider extends HTMLElement {
   draw() {
     if (!this.ready) return;
     const at = this.at ?? 0;
-    const last = Math.max(this.steps.length - 1, 1);
-    /* In per cent of the room the knob has to travel, which is the trough less
-       the knob itself. Stated that way rather than in pixels, so it is right
-       before the trough has been laid out and stays right when it changes
-       width. Rounded to a whole pixel, because a transform is not put on
-       pixels the way a box is, and a knob standing half a pixel along is
-       drawn blurred across two. */
-    this.knob.style.transform =
-      `translateX(round(nearest, calc((100cqw - var(--slider-knob-width)) * ${at / last}), 1px))`;
+    /* By its left edge, so the knob is a box like the ticks over it and
+       stands on the screen's pixels as they do. */
+    this.knob.style.left = this.travelTo(at);
     this.setAttribute("aria-valuenow", String(at));
     this.setAttribute("aria-valuetext", this.steps[at]?.label ?? "");
 
@@ -227,8 +242,7 @@ class NxSlider extends HTMLElement {
        the one it looks like rather than the one half a knob to its left. */
     const along = event.clientX - trough.left - knob.width / 2;
     const room = trough.width - knob.width;
-    const last = Math.max(this.steps.length - 1, 1);
-    this.land(Math.round((along / (room || 1)) * last));
+    this.land(Math.round((along / (room || 1)) * this.last));
   }
 
   /**
