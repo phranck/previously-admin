@@ -1434,8 +1434,13 @@ nx-ask .naming {
    raised edge drawn over its outermost pixels: the figure's well is 48 by 48
    with its edge, columns 9 to 56 and rows 32 to 79, the way a NeXTSTEP
    button draws its bezel over its image. Fitted inside the edge instead, the
-   picture would be resampled to 46 pixels. */
+   picture would be resampled to 46 pixels.
+
+   It gives none of its width away, because a line under the name that is too
+   long for the row would otherwise take part of it and the row would cut the
+   picture off at both sides. */
 nx-ask .naming .icon {
+  flex: none;
   width: var(--icon);
   height: var(--icon);
   background-size: var(--icon);

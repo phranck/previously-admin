@@ -13,6 +13,9 @@
  * its field onto the body, and what was typed next went nowhere. That click is
  * the one somebody makes to bring the window forward after dropping an address
  * on it from another window.
+ *
+ * happy-dom lays nothing out, so how the picture beside the name is drawn is
+ * read off what the kit's stylesheet computes for it.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -254,4 +257,35 @@ test("a panel without a field keeps nothing", async () => {
   const panel = await asking(false);
 
   assert.equal(pressOn(panel.parts.lines).defaultPrevented, false);
+});
+
+/** A panel that only says something, as `tell()` takes it, without its
+ *  picture. */
+const SAID = { name: "Previously", text: ["Version 1."], confirm: "OK" };
+
+/** What the stylesheet computes for an item of a row that gives none of its
+ *  width away. */
+const KEEPS_ITS_WIDTH = "0";
+
+/**
+ * Puts up a panel that only says something, and reads how its picture is
+ * drawn.
+ * @param {any} shown - The panel.
+ * @param {{icon: string}} picture - Which picture it carries.
+ * @returns {Promise<CSSStyleDeclaration>} What the stylesheet computes for the
+ *   picture beside the name, once the panel stands.
+ */
+async function pictureOf(shown, picture) {
+  shown.tell({ ...SAID, ...picture });
+  await opened();
+  return getComputedStyle(shown.parts.icon);
+}
+
+test("the picture keeps its width beside a line too long for the row", async () => {
+  const shown = panel();
+
+  const drawn = await pictureOf(shown, { icon: "Terminal" });
+
+  assert.equal(drawn.flexShrink, KEEPS_ITS_WIDTH);
+  shown.close(true);
 });
