@@ -335,7 +335,7 @@ function drawWhatIsBeingInstalled(progress) {
   const step = t(`setup.step.${progress.step}`);
   if (running) {
     /* The step's name above, and how far it has got below and in the bar,
-       with how fast where the sentence says so and the meter knows. */
+       with how fast for a part that unpacks once the meter knows. */
     show("installer-caption", step);
     show("installer-note", howFar(progress, partRate(progress, performance.now())));
     fillTheTrough(byId("installer-fill"), progress);
