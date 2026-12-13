@@ -4,7 +4,7 @@
 import { byId, theWindow } from "./page.js";
 import { ask } from "./service.js";
 import { appName } from "./viewer.js";
-import { released } from "./words.js";
+import { Art, released } from "./words.js";
 import { NxAsk, deskIsNew } from "../nextstep.js";
 import { t } from "../strings.js";
 import { INTERFACE_VERSION } from "../version.js";
@@ -21,7 +21,11 @@ const HOLDER_SITE = "https://layered.work";
 /**
  * Puts up an About panel and waits until it has been read.
  * @param {object} about
- * @param {string} about.icon - The picture, by the name showArt knows.
+ * @param {string} [about.icon] - The picture, by the name showArt knows, where
+ *   it is an icon: it stands in the panel's raised well.
+ * @param {string} [about.mark] - The picture, by the name showArt knows, where
+ *   it is a mark of a shape of its own: it stands in the icon's place on its
+ *   own, whole and with no well round it. Left out, the panel carries `icon`.
  * @param {string} about.name - What it is called.
  * @param {string | undefined} about.version - Its version, or nothing where
  *   it is not known, which `released` shows as no number rather than a guess.
@@ -36,9 +40,10 @@ const HOLDER_SITE = "https://layered.work";
  * One shape for this tool and for every application in it, which is the shape
  * of NeXTSTEP's Info panel: the name, the icon, the version and the copyright.
  */
-async function tellAbout({ icon, name, version, subtitle, besides = [], more = [] }) {
+async function tellAbout({ icon, mark, name, version, subtitle, besides = [], more = [] }) {
   await byId("ask", NxAsk).tell({
     icon,
+    mark,
     name,
     subtitle,
     text: [
@@ -53,7 +58,7 @@ async function tellAbout({ icon, name, version, subtitle, besides = [], more = [
  * Says what this tool is, and waits until that has been read.
  * @returns {Promise<void>}
  *
- * The product's name and the icon, what the tool is for under the name, then
+ * The product's name and its mark, what the tool is for under the name, then
  * the product's version, the interface's own version, the copyright, and
  * where it was made. The name and the product's version are the backend's own
  * answer rather than lines written here, so what this panel says and what the
@@ -64,7 +69,7 @@ async function tellAbout({ icon, name, version, subtitle, besides = [], more = [
 async function showWhatThisIs() {
   const pi = await ask("/api/pi");
   await tellAbout({
-    icon: "Previously",
+    mark: Art.Mark,
     name: pi?.product || PRODUCT,
     version: pi?.version,
     subtitle: t("about.tagline"),

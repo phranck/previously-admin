@@ -30,6 +30,9 @@ const Art = {
   /* The compact disc NeXTSTEP 3.3 draws for a CD, out of its CD file
      system's bundle. */
   Disc: "cdrom",
+  /* This tool's own mark, the website's, which is no icon: it is taller than
+     it is wide, and the panel about this tool carries it on its own. */
+  Mark: "Previously",
 };
 
 /** Which picture a machine wears, by the case the service says it comes in.

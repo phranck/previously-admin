@@ -3,6 +3,8 @@
  * up its About panel: the application's picture, its name in words, its own
  * version and the copyright. The panel about this tool names the product the
  * backend says it is, the product's version and the interface's own version.
+ * An application's picture is an icon in the panel's raised well, and this
+ * tool's is the product's mark, which stands on its own with no well round it.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -78,19 +80,50 @@ test("the menu of the application in front opens with the entry about it", async
     .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
-test("the entry puts up that application's About panel with its own version", async () => {
+/**
+ * Puts up an application's About panel through the entry about it.
+ * @param {string} owner - Which application, by the window it owns.
+ * @returns {Promise<any>} The panel, standing.
+ */
+async function aboutPanelOf(owner) {
   await loadThePage();
-  drawTheMenu("terminal");
+  drawTheMenu(owner);
   const [about] = showing();
-
   about.click();
   await settled();
-
   const panel = document.getElementById("ask");
   assert.ok(panel.hasAttribute("data-open"), "no panel came up");
+  return panel;
+}
+
+/**
+ * How the picture beside a panel's name is drawn.
+ * @param {Element} panel - A panel that stands.
+ * @returns {{image: string, edge: string}} The picture's address, and the edge
+ *   drawn round it, which is empty where there is none, both as the kit's
+ *   stylesheet computes them.
+ */
+function pictureOf(panel) {
+  const drawn = getComputedStyle(panel.querySelector(".icon"));
+  return { image: drawn.backgroundImage, edge: drawn.borderImageSource };
+}
+
+test("the entry puts up that application's About panel with its own version", async () => {
+  const panel = await aboutPanelOf("terminal");
+
   assert.equal(panel.querySelector(".name").textContent, t("app.terminal"));
   assert.match(panel.querySelector(".lines").textContent,
                new RegExp(t("about.version", { version: "1.0.7" })));
+  panel.close(true);
+});
+
+test("an application's About panel carries its icon in the raised well", async () => {
+  const panel = await aboutPanelOf("terminal");
+
+  const { image, edge } = pictureOf(panel);
+
+  assert.match(image, /Terminal/);
+  assert.match(edge, /edge-raised/);
   panel.close(true);
 });
 
@@ -105,8 +138,9 @@ test("the Workspace's menu holds no entry about an application", async () => {
 
 /**
  * Puts up the panel about this tool, and reads it before it is answered.
- * @returns {Promise<{name: string, lines: string}>} Its title and the words
- *   under its picture.
+ * @returns {Promise<{name: string, lines: string, picture: {image: string, edge: string}}>}
+ *   Its title, the words under its picture, and how `pictureOf()` finds its
+ *   picture drawn.
  */
 async function readWhatThisIs() {
   layThePage();
@@ -117,6 +151,7 @@ async function readWhatThisIs() {
   const read = {
     name: panel.querySelector(".name")?.textContent ?? "",
     lines: panel.querySelector(".lines")?.textContent ?? "",
+    picture: pictureOf(panel),
   };
   panel.close(true);
   await answered;
@@ -136,6 +171,13 @@ test("the panel about this tool names the interface's own version", async () => 
   const { lines } = await readWhatThisIs();
 
   assert.ok(lines.includes(t("about.interface", { version: INTERFACE_VERSION })), lines);
+});
+
+test("the panel about this tool carries the product's mark on its own, with no well round it", async () => {
+  const { picture } = await readWhatThisIs();
+
+  assert.match(picture.image, /Previously/);
+  assert.equal(picture.edge, "", "an edge is drawn over the mark");
 });
 
 test("a backend that names no product is called Previously", async () => {

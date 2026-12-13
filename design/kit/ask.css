@@ -69,19 +69,27 @@ nx-ask .naming {
   padding: 14px;
   border-bottom: 1px solid var(--dark);
 }
-/* The icon at its own size, filling the well from its outer edge, and the
+/* The square the picture beside the name takes, an icon's own. It gives none
+   of its width away, because a line under the name that is too long for the
+   row would otherwise take part of it and the row would cut the picture off
+   at both sides. */
+nx-ask .naming .icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+/* An icon at its own size, filling the well from its outer edge, and the
    raised edge drawn over its outermost pixels: the figure's well is 48 by 48
    with its edge, columns 9 to 56 and rows 32 to 79, the way a NeXTSTEP
    button draws its bezel over its image. Fitted inside the edge instead, the
    picture would be resampled to 46 pixels.
 
-   It gives none of its width away, because a line under the name that is too
-   long for the row would otherwise take part of it and the row would cut the
-   picture off at both sides. */
-nx-ask .naming .icon {
-  flex: none;
-  width: var(--icon);
-  height: var(--icon);
+   A mark carries `picture` in place of `raised` (`showThePicture()` in
+   ask.js), so no edge is drawn over it and `.art.picture` in base.css holds it
+   whole inside the square. Its shape is its own: sized as an icon is, by its
+   width alone, a mark taller than it is wide would be cut off above and
+   below. */
+nx-ask .naming .icon.raised {
   background-size: var(--icon);
   background-origin: border-box;
 }

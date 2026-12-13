@@ -11,7 +11,12 @@
  * @property {(string | Node)[]} text - One paragraph per entry, below the
  *   groove, as a sentence or as an element where the caller had to build the
  *   line itself.
- * @property {string} [icon] - Which picture, by the name showArt knows.
+ * @property {string} [icon] - Which picture, by the name showArt knows. It is
+ *   an icon, so it stands in the raised well beside the name.
+ * @property {string} [mark] - Which picture stands beside the name in place
+ *   of an icon, by the name showArt knows: a mark of a shape of its own, such
+ *   as a product's logo. It stands whole inside the square an icon takes, with
+ *   no well round it. Left out, the panel carries `icon` in its well.
  * @property {string} confirm - The wording on the acting button. The kit holds
  *   no words of its own, in any language, so both buttons are named by
  *   whoever asks.
@@ -201,7 +206,7 @@ class NxAsk extends HTMLElement {
    * @param {Question} question
    * @returns {Promise<boolean>} True where the acting button was pressed.
    */
-  put({ name, subtitle, text, icon, confirm, cancel, field = false,
+  put({ name, subtitle, text, icon, mark, confirm, cancel, field = false,
         secret = false, dangerous = false }) {
     const parts = this.parts;
     parts.name.textContent = name;
@@ -217,7 +222,7 @@ class NxAsk extends HTMLElement {
         paragraph.textContent = line;
         return paragraph;
       }));
-    if (icon) showArt(parts.icon, icon);
+    this.showThePicture(icon, mark);
 
     const acting = parts.acting;
     acting.textContent = confirm;
@@ -250,6 +255,31 @@ class NxAsk extends HTMLElement {
     return new Promise((settle) => { this.settle = settle; });
   }
 
+  /**
+   * Shows the picture beside the panel's name, as an icon or as a mark.
+   * @param {string} [icon] - An icon, by the name showArt knows, which stands
+   *   in the raised well.
+   * @param {string} [mark] - A mark, by the name showArt knows, which stands
+   *   in the icon's place where it is given. Left out, the picture is `icon`.
+   *
+   * An icon is a bitmap of the well's own size and fills it. A mark has a
+   * shape of its own, so it carries `picture` in place of `raised`: the kit
+   * holds a picture whole inside the square an icon takes (`.art.picture` in
+   * base.css), and without `raised` no edge is drawn over it.
+   *
+   * Both are set for every question, because the panel is one panel and the
+   * next question finds what the last one left. Where a question names
+   * neither, the well keeps the picture it had.
+   */
+  showThePicture(icon, mark) {
+    const art = this.parts.icon;
+    const standsAlone = Boolean(mark);
+    art.classList.toggle("raised", !standsAlone);
+    art.classList.toggle("picture", standsAlone);
+    const shown = mark || icon;
+    if (shown) showArt(art, shown);
+  }
+
   /** Puts the Return-key symbol on the acting button, or takes it off. */
   markTheReturnKey() {
     this.parts.acting.classList.toggle("returns", this.returns && document.hasFocus());
@@ -257,7 +287,7 @@ class NxAsk extends HTMLElement {
 
   /**
    * Says something and waits for it to be read.
-   * @param {Pick<Question, "name" | "subtitle" | "text" | "icon" | "confirm">} panel
+   * @param {Pick<Question, "name" | "subtitle" | "text" | "icon" | "mark" | "confirm">} panel
    *   What it says, as ask takes it, with the one button's wording.
    * @returns {Promise<boolean>} Always true, so the caller can wait for it to
    *   be dismissed without reading the answer.
@@ -266,8 +296,8 @@ class NxAsk extends HTMLElement {
    * something has one answer and offering a second would be a button that does
    * what the first does.
    */
-  tell({ name, subtitle, text, icon, confirm }) {
-    return this.ask({ name, subtitle, text, icon, confirm, cancel: null });
+  tell({ name, subtitle, text, icon, mark, confirm }) {
+    return this.ask({ name, subtitle, text, icon, mark, confirm, cancel: null });
   }
 
   /**
