@@ -3,4 +3,4 @@
    pins that tag, so what the About panel says is what the backend serves. */
 
 /** The interface's release, as x.y.z. */
-export const INTERFACE_VERSION = "1.1.1";
+export const INTERFACE_VERSION = "1.1.2";
