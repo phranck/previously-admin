@@ -724,6 +724,23 @@ nx-window .resizer .middle { flex: 1; }
 
 /* --- nx-menu ------------------------------------------------------------ */
 
+:root {
+  --menu-separator-height: 4px;
+  /* 90% light and 10% black in sRGB, written as a color so renderers
+     reading the kit's tokens need no CSS color mixer. */
+  --menu-separator-face: #9b999b;
+}
+
+/* Continue only the sides of the raised cells through the gap. */
+nx-menu-separator {
+  display: block;
+  height: var(--menu-separator-height);
+  background: var(--menu-separator-face);
+  box-shadow: inset 1px 0 var(--white), inset -1px 0 var(--black), inset -2px 0 var(--dark);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* The menu is a column of raised cells, the title's and every entry's, as
    NeXTSTEP's Workspace menu is: white along each cell's top and left, and
    along its foot and right a dark gray line inside a black one. The cells
@@ -2535,29 +2552,29 @@ nx-leds .says::after {
  * Each part is one source in design/kit/, holding its element and its
  * styles together:
  *
- *   base                               the tokens, the reset and the two edges
- *   desk                               what the desk remembers, and the gestures
- *   keys                               the keyboard of a composite control: one stop for Tab, and arrows
- *   nx-window                          a frame that drags, resizes, closes and remembers
- *   nx-menu, nx-menu-item              the menu, and the entries that open windows
- *   nx-popup                           a button that brings up a list of choices while it is held
- *   nx-dock, nx-tile, nx-floor         the column of tiles a person arranges, and the floor the others stand on
- *   nx-scroller                        a view with NeXT's scroller on its left
- *   nx-shelf, nx-thing                 a floor of icons, one of which may be chosen
- *   nx-ask                             the panel that asks before a change
- *   nx-notifications, nx-notification  the notifications, stacked beside the dock
- *   nx-viewer                          the File Viewer, as four bands in one window
- *   panel                              nx-portrait, nx-row and nx-field, for an info panel
- *   switches                           the switch and the radio button, on the browser's own inputs
- *   field                              a text field, white, sunken and a line tall
- *   group                              a titled group, its name set into the groove round it
- *   list                               a selection list in NeXT's light gray, the chosen row white
- *   browser                            a browser's titled columns and folder arrows, as the Open panel has them
- *   choices                            a row of raised cells, the chosen one white, and how the keyboard and assistive technology choose among cells and rows
- *   nx-slider                          a knob in a trough, moving between the steps it is given
- *   nx-chart                           a history of readings as columns of lamps, the newest on the right
- *   nx-leds                            a row of lamps lighting from the left, for a share of something
- *   terminal                           a text view, black on white
+ *   base                                      the tokens, the reset and the two edges
+ *   desk                                      what the desk remembers, and the gestures
+ *   keys                                      the keyboard of a composite control: one stop for Tab, and arrows
+ *   nx-window                                 a frame that drags, resizes, closes and remembers
+ *   nx-menu, nx-menu-item, nx-menu-separator  the menu, its entries and the gaps between groups
+ *   nx-popup                                  a button that brings up a list of choices while it is held
+ *   nx-dock, nx-tile, nx-floor                the column of tiles a person arranges, and the floor the others stand on
+ *   nx-scroller                               a view with NeXT's scroller on its left
+ *   nx-shelf, nx-thing                        a floor of icons, one of which may be chosen
+ *   nx-ask                                    the panel that asks before a change
+ *   nx-notifications, nx-notification         the notifications, stacked beside the dock
+ *   nx-viewer                                 the File Viewer, as four bands in one window
+ *   panel                                     nx-portrait, nx-row and nx-field, for an info panel
+ *   switches                                  the switch and the radio button, on the browser's own inputs
+ *   field                                     a text field, white, sunken and a line tall
+ *   group                                     a titled group, its name set into the groove round it
+ *   list                                      a selection list in NeXT's light gray, the chosen row white
+ *   browser                                   a browser's titled columns and folder arrows, as the Open panel has them
+ *   choices                                   a row of raised cells, the chosen one white, and how the keyboard and assistive technology choose among cells and rows
+ *   nx-slider                                 a knob in a trough, moving between the steps it is given
+ *   nx-chart                                  a history of readings as columns of lamps, the newest on the right
+ *   nx-leds                                   a row of lamps lighting from the left, for a share of something
+ *   terminal                                  a text view, black on white
  *
  * They use the light DOM rather than a shadow root, so the stylesheet
  * reaches them and the design tokens carry through.
@@ -4414,15 +4431,28 @@ class NxMenu extends HTMLElement {
     if (bar) bar.textContent = title;
     this.setAttribute("aria-label", title);
 
-    const entries = /** @type {NodeListOf<NxMenuItem>} */ (
-      this.querySelectorAll(":scope > nx-menu-item"));
-    for (const entry of entries) {
+    /* Keep a gap only between two visible groups of the same owner.
+       Empty groups cannot leave a leading, trailing or doubled gap. */
+    let hasEntry = false;
+    let gap = null;
+    const rows = this.querySelectorAll(":scope > nx-menu-item, :scope > nx-menu-separator");
+    for (const entry of rows) {
+      if (!(entry instanceof HTMLElement)) continue;
+      if (entry.localName === "nx-menu-separator") {
+        entry.hidden = true;
+        if (hasEntry && (entry.getAttribute("for") ?? "") === owner) gap = entry;
+        continue;
+      }
       /* `away` is an entry that is not in this menu at all just now, which is
          the page's to say: an entry about a machine, on a desk where none is
          installed, is a question with no answer. `hidden` stays this menu's
          own, so the two never write over each other. */
       entry.hidden = (entry.getAttribute("for") ?? "") !== owner
         || entry.hasAttribute("away");
+      if (entry.hidden) continue;
+      if (gap) gap.hidden = false;
+      gap = null;
+      hasEntry = true;
     }
   }
 
@@ -4485,6 +4515,13 @@ class NxMenu extends HTMLElement {
     const returnTo = this.returnTo;
     this.returnTo = null;
     if (giveBack && inside && returnTo?.isConnected) returnTo.focus();
+  }
+}
+
+/** A gap between groups. Only nx-menu-item participates in navigation. */
+class NxMenuSeparator extends HTMLElement {
+  connectedCallback() {
+    this.setAttribute("role", "separator");
   }
 }
 
@@ -7328,6 +7365,7 @@ export function defineTheKit() {
   ["nx-window", NxWindow],
   ["nx-menu", NxMenu],
   ["nx-menu-item", NxMenuItem],
+  ["nx-menu-separator", NxMenuSeparator],
   ["nx-popup", NxPopup],
   ["nx-dock", NxDock],
   ["nx-tile", NxTile],
@@ -7394,6 +7432,7 @@ export {
   NxLeds,
   NxMenu,
   NxMenuItem,
+  NxMenuSeparator,
   NxNotification,
   NxNotifications,
   NxPopup,

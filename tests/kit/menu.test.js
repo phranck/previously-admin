@@ -78,6 +78,7 @@ const KEYS_MARKUP = `<nx-menu name="main" title="Workspace" x="0" y="0">
   <nx-menu-item opens="info">Info</nx-menu-item>
   <nx-menu-item disabled>Grayed</nx-menu-item>
   <nx-menu-item away>Away</nx-menu-item>
+  <nx-menu-separator></nx-menu-separator>
   <nx-menu-item>Files</nx-menu-item>
   <nx-menu-item>Log</nx-menu-item>
   <nx-menu-item for="viewer">Open</nx-menu-item>
@@ -127,6 +128,40 @@ test("the menu and its entries say what they are", () => {
   assert.equal(entry(menu, "Info").getAttribute("role"), "menuitem");
   assert.equal(entry(menu, "Grayed").getAttribute("aria-disabled"), "true");
   assert.equal(entry(menu, "Info").getAttribute("aria-disabled"), "false");
+});
+
+test("a gap has no keyboard or pointer target and follows its owner", () => {
+  const menu = lay(KEYS_MARKUP);
+  const gap = menu.querySelector("nx-menu-separator");
+  menu.showFor("", "Workspace");
+  assert.equal(gap.hidden, false);
+  assert.equal(gap.getAttribute("role"), "separator");
+  assert.equal(gap.hasAttribute("tabindex"), false);
+  assert.equal(getComputedStyle(gap).pointerEvents, "none");
+  assert.equal(getComputedStyle(gap).height, "4px");
+
+  menu.showFor("viewer", "File Viewer");
+  assert.equal(gap.hidden, true);
+});
+
+test("empty groups leave no extra gap", () => {
+  const menu = lay(`<nx-menu>
+    <nx-menu-item>First</nx-menu-item>
+    <nx-menu-separator></nx-menu-separator>
+    <nx-menu-item away>Middle</nx-menu-item>
+    <nx-menu-separator></nx-menu-separator>
+    <nx-menu-item>Last</nx-menu-item>
+  </nx-menu>`);
+  function gaps() {
+    menu.showFor("", "Workspace");
+    return menu.querySelectorAll("nx-menu-separator:not([hidden])").length;
+  }
+  assert.equal(gaps(), 1);
+  entry(menu, "First").setAttribute("away", "");
+  assert.equal(gaps(), 0);
+  entry(menu, "First").removeAttribute("away");
+  entry(menu, "Last").setAttribute("away", "");
+  assert.equal(gaps(), 0);
 });
 
 test("an entry greyed later says so, and says so no longer once it is back", () => {

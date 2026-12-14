@@ -747,6 +747,23 @@ nx-window .resizer .middle { flex: 1; }
 
 /* --- nx-menu ------------------------------------------------------------ */
 
+:root {
+  --menu-separator-height: 4px;
+  /* 90% light and 10% black in sRGB, written as a color so renderers
+     reading the kit's tokens need no CSS color mixer. */
+  --menu-separator-face: #9b999b;
+}
+
+/* Continue only the sides of the raised cells through the gap. */
+nx-menu-separator {
+  display: block;
+  height: var(--menu-separator-height);
+  background: var(--menu-separator-face);
+  box-shadow: inset 1px 0 var(--white), inset -1px 0 var(--black), inset -2px 0 var(--dark);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* The menu is a column of raised cells, the title's and every entry's, as
    NeXTSTEP's Workspace menu is: white along each cell's top and left, and
    along its foot and right a dark gray line inside a black one. The cells
