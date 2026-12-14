@@ -284,7 +284,7 @@ function redrawTheEditor() {
   drawTheDimensionRom(dimensionRom);
   if (!drafted) return;
   drawTheMachineInTheEditor(drafted.machine);
-  drawTheChoices(drafted.offers, settledOf(drafted));
+  drawTheChoices(drafted.offers, settledOf(drafted), drafted.machine.nitro);
   drawWhatSavingWillDo();
 }
 
@@ -311,6 +311,7 @@ function drawTheMachineInTheEditor(machine) {
  *   seated, which clocks there are and which totals of memory.
  * @param {Settled} settled - The machine the answer is about, which is what
  *   each group shows as chosen.
+ * @param {boolean} nitro - Whether the service identifies a Nitro board.
  *
  * A group with nothing to offer is taken away rather than shown empty, which is
  * what Previous does with its own board options on a machine that takes none.
@@ -320,7 +321,7 @@ function drawTheMachineInTheEditor(machine) {
  * it is in. What holds for every value of a group, such as the machine type
  * setting three other groups afresh, is one sentence appended to all of them.
  */
-function drawTheChoices(offers, settled) {
+function drawTheChoices(offers, settled, nitro) {
   drawTheSubjects();
 
   fillWithChoices("editor-kinds", offers.kinds.map((kind) => ({
@@ -355,7 +356,9 @@ function drawTheChoices(offers, settled) {
       value: mhz, label: t("editor.mhz", { mhz }), tick: String(mhz),
     })),
     settled.mhz, (mhz) => change({ mhz }));
-  explain("editor-clocks-note", noteFor("clock", settled.mhz));
+  explain("editor-clocks-note",
+    nitro ? t("editor.clock.note.nitro") : noteFor("clock", settled.mhz),
+    t("editor.clock.note.report"));
 
   fillWithScale("editor-memory", t("editor.unit.mb"),
     offers.memory.map((mb) => ({
