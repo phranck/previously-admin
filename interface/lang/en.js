@@ -701,6 +701,8 @@ export const en = {
   "told.setup.no-system-named": "No system was named.",
   "told.setup.cannot-fetch": "{name} could not be downloaded.",
   "told.setup.not-what-was-expected": "What arrived for {name} is not what was expected, so it was thrown away.",
+  "told.setup.boot-switch-unavailable": "The system cannot safely switch to the boot files in {name}. The current installation is unchanged.",
+  "told.setup.boot-cleanup-failed": "The system could not remove all temporary files from {name}. The current installation is unchanged.",
   "told.setup.cannot-unpack": "{name} could not be unpacked.",
   "told.setup.no-disk-in-the-archive": "The archive for {name} holds no disk image.",
   "told.setup.tool-is-current": "{version} is already the newest release, so there is nothing to put in place.",

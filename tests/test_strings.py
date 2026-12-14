@@ -292,3 +292,18 @@ def test_a_download_is_called_a_download(language):
     for key in DOWNLOAD_KEYS:
         assert re.search(DOWNLOAD_WORD[language], words[key], re.I), (key, words[key])
         assert not re.search(FETCH_WORD[language], words[key], re.I), (key, words[key])
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_boot_update_failures_have_distinct_local_messages(language, english):
+    """The backend supplies the reason dynamically. Neither a raw key nor
+    English fallback should obscure whether cleanup also failed."""
+    words = catalogue(language)
+    keys = ("told.setup.boot-switch-unavailable", "told.setup.boot-cleanup-failed")
+    for key in keys:
+        line = words[key].strip()
+        assert line and key not in line
+        assert PLACE.findall(line) == ["name"]
+        if language != "en":
+            assert line != english[key]
+    assert words[keys[0]] != words[keys[1]]

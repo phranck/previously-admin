@@ -678,6 +678,8 @@ export const sv = {
   "told.setup.no-system-named": "Inget system angavs.",
   "told.setup.cannot-fetch": "{name} kunde inte laddas ned.",
   "told.setup.not-what-was-expected": "Det som kom för {name} är inte det som väntades och kastades.",
+  "told.setup.boot-switch-unavailable": "Systemet kan inte byta till startfilerna i {name} på ett säkert sätt. Den nuvarande installationen är oförändrad.",
+  "told.setup.boot-cleanup-failed": "Alla tillfälliga filer från {name} kunde inte tas bort. Den nuvarande installationen är oförändrad.",
   "told.setup.cannot-unpack": "{name} kunde inte packas upp.",
   "told.setup.no-disk-in-the-archive": "Arkivet för {name} innehåller ingen diskavbild.",
   "told.setup.tool-is-current": "{version} är redan den senaste versionen, så det finns inget att lägga in.",

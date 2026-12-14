@@ -678,6 +678,8 @@ export const es = {
   "told.setup.no-system-named": "No se nombró ningún sistema.",
   "told.setup.cannot-fetch": "{name} no se pudo descargar.",
   "told.setup.not-what-was-expected": "Lo que llegó para {name} no es lo que se esperaba y se tiró.",
+  "told.setup.boot-switch-unavailable": "El sistema no puede cambiar a los archivos de arranque de {name} de forma segura. La instalación actual sigue intacta.",
+  "told.setup.boot-cleanup-failed": "No se pudieron eliminar todos los archivos temporales de {name}. La instalación actual sigue intacta.",
   "told.setup.cannot-unpack": "{name} no se pudo descomprimir.",
   "told.setup.no-disk-in-the-archive": "El archivo de {name} no lleva ninguna imagen de disco.",
   "told.setup.tool-is-current": "{version} ya es la versión más reciente, así que no hay nada que instalar.",
