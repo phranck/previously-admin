@@ -8,6 +8,7 @@ import type {
   NxLeds,
   NxMenu,
   NxMenuItem,
+  NxMenuSeparator,
   NxNotification,
   NxNotifications,
   NxPopup,
@@ -25,6 +26,7 @@ declare global {
     "nx-window": NxWindow;
     "nx-menu": NxMenu;
     "nx-menu-item": NxMenuItem;
+    "nx-menu-separator": NxMenuSeparator;
     "nx-popup": NxPopup;
     "nx-dock": NxDock;
     "nx-tile": NxTile;

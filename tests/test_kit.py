@@ -256,6 +256,19 @@ def test_a_menus_shortcut_letters_stand_centered_in_a_column_of_their_own(build)
         assert pixels and int(pixels.group(1)) > 0, name
 
 
+def test_menu_separator_uses_the_kits_grays_and_whole_pixels(build):
+    css = stylesheets(build)
+    tokens = dict(TOKEN.findall(" ".join(ROOT_RULE.findall(css))))
+    gap = declared_by(css, "nx-menu-separator")
+    assert gap["height"] == "var(--menu-separator-height)"
+    assert tokens["--menu-separator-height"] == "4px"
+    assert gap["background"] == "var(--menu-separator-face)"
+
+    light, black = (bytes.fromhex(tokens[name][1:]) for name in ("--light", "--black"))
+    mixed = bytes(round((9 * a + b) / 10) for a, b in zip(light, black))
+    assert tokens["--menu-separator-face"] == "#" + mixed.hex()
+
+
 def test_every_part_of_the_kit_has_a_source(build):
     """A part named in the table with neither a stylesheet nor a script is a
     line nobody ever sees fail."""
