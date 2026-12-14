@@ -134,7 +134,7 @@ export const en = {
   "editor.clock.note.60": "The machine reports 60 MHz.",
   "editor.clock.note.80": "The machine reports 80 MHz.",
   "editor.clock.note.nitro": "At 40 MHz the Turbo board acts as a Nitro accelerator.",
-  "editor.clock.note.report": "With Variable Speed on, only the reported clock changes. With it off, the clock also sets the emulation speed.",
+  "editor.clock.note.report": "With Variable Speed on, user programs follow real time. With it off, the emulator uses the selected clock to convert CPU cycles to time.",
   "editor.dsp.note.none": "No DSP, so anything in NeXTSTEP that needs the chip finds none.",
   "editor.dsp.note.plain": "A Motorola 56001 without its bootstrap ROM. It waits for NeXTSTEP to load a program into it.",
   "editor.dsp.note.with-rom": "A Motorola 56001 starting from its own bootstrap ROM. No file is needed for it.",

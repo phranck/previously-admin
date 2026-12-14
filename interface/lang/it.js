@@ -121,7 +121,7 @@ export const it = {
   "editor.clock.note.60": "La macchina dichiara 60 MHz.",
   "editor.clock.note.80": "La macchina dichiara 80 MHz.",
   "editor.clock.note.nitro": "A 40 MHz la scheda Turbo funziona come un acceleratore Nitro.",
-  "editor.clock.note.report": "Se Variable Speed è attivo cambia solo la frequenza dichiarata. Se è disattivato, la frequenza determina anche la velocità di emulazione.",
+  "editor.clock.note.report": "Con Variable Speed i programmi in modalità utente seguono il tempo reale. Se è disattivato, l’emulatore converte i cicli della CPU in tempo in base alla frequenza scelta.",
   "editor.dsp.note.none": "Nessun DSP, quindi ciò che in NeXTSTEP serve del chip non lo trova.",
   "editor.dsp.note.plain": "Un Motorola 56001 senza la sua ROM di avvio. Attende che NeXTSTEP vi carichi un programma.",
   "editor.dsp.note.with-rom": "Un Motorola 56001 che parte dalla propria ROM di avvio. Non serve alcun file.",
