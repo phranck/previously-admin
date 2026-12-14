@@ -579,3 +579,23 @@ test("the ROM group is away before the backend has said anything", () => {
 
   assert.equal(document.getElementById("editor-dimension-rom-group").hidden, true);
 });
+
+test("the clock scale explains each step and identifies only the Turbo at 40 MHz as Nitro", async () => {
+  const clocks = [16, 20, 25, 33, 40, 50, 60, 80];
+  for (const turbo of [false, true]) {
+    for (const mhz of clocks) {
+      const nitro = turbo && mhz === 40;
+      await openWithQuestionsHeld({
+        configuration: { ...NEXTCUBE.configuration, turbo, mhz },
+        machine: { ...NEXTCUBE.machine, turbo, mhz, nitro },
+        offers: { ...NEXTCUBE.offers, clocks },
+      });
+      const words = document.getElementById("editor-clocks-note").textContent;
+      assert.equal(document.querySelector("#editor-clocks .tick[chosen]").textContent, String(mhz));
+      assert.ok(words.includes(`${mhz} MHz`));
+      assert.equal(words.includes("Nitro"), nitro);
+      assert.ok(words.includes("Variable Speed"));
+      assert.ok(words.includes(t("editor.clock.note.report")));
+    }
+  }
+});
