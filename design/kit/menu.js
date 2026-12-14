@@ -168,15 +168,28 @@ class NxMenu extends HTMLElement {
     if (bar) bar.textContent = title;
     this.setAttribute("aria-label", title);
 
-    const entries = /** @type {NodeListOf<NxMenuItem>} */ (
-      this.querySelectorAll(":scope > nx-menu-item"));
-    for (const entry of entries) {
+    /* Keep a gap only between two visible groups of the same owner.
+       Empty groups cannot leave a leading, trailing or doubled gap. */
+    let hasEntry = false;
+    let gap = null;
+    const rows = this.querySelectorAll(":scope > nx-menu-item, :scope > nx-menu-separator");
+    for (const entry of rows) {
+      if (!(entry instanceof HTMLElement)) continue;
+      if (entry.localName === "nx-menu-separator") {
+        entry.hidden = true;
+        if (hasEntry && (entry.getAttribute("for") ?? "") === owner) gap = entry;
+        continue;
+      }
       /* `away` is an entry that is not in this menu at all just now, which is
          the page's to say: an entry about a machine, on a desk where none is
          installed, is a question with no answer. `hidden` stays this menu's
          own, so the two never write over each other. */
       entry.hidden = (entry.getAttribute("for") ?? "") !== owner
         || entry.hasAttribute("away");
+      if (entry.hidden) continue;
+      if (gap) gap.hidden = false;
+      gap = null;
+      hasEntry = true;
     }
   }
 
@@ -239,6 +252,13 @@ class NxMenu extends HTMLElement {
     const returnTo = this.returnTo;
     this.returnTo = null;
     if (giveBack && inside && returnTo?.isConnected) returnTo.focus();
+  }
+}
+
+/** A gap between groups. Only nx-menu-item participates in navigation. */
+class NxMenuSeparator extends HTMLElement {
+  connectedCallback() {
+    this.setAttribute("role", "separator");
   }
 }
 
