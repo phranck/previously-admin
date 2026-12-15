@@ -55,6 +55,13 @@ test("opening the window opens one stream, and a reading is drawn", () => {
   assert.equal(document.querySelectorAll("#activity-cores nx-leds")[3].value, 100);
 });
 
+test("load comes first, followed by the cores, memory and emulator", () => {
+  const readings = theWindow().querySelectorAll("nx-chart, nx-leds");
+
+  assert.deepEqual([...readings].map((meter) => meter.id || meter.closest("nx-row").parentElement.id),
+    ["activity-load-chart", ...CORES.map(() => "activity-cores"), "activity-memory", "activity-emulator-chart"]);
+});
+
 test("the cores are named from 0, as the backend counts them", () => {
   const labels = [...document.querySelectorAll("#activity-cores label")].map((label) => label.textContent);
 

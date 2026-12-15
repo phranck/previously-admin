@@ -434,7 +434,7 @@ export const de = {
   "activity.core": "Kern {number}",
   "activity.percent": "{percent}%",
   "activity.load": "Last",
-  "activity.load.about": "Die Zahlen zählen zusammen, wie beschäftigt jeder Kern in den letzten 1, 5 und 15 Minuten war, also ist 1,0 ein voll beschäftigter Kern. Der Emulator hält etwa einen Kern beschäftigt, deshalb ist ein Wert um 1,0 normal.",
+  "activity.load.about": "Mittelwerte über 1, 5 und 15 Minuten.",
   "activity.load.figure.one": "{one}; {five}; {fifteen} bei {cores} Kern",
   "activity.load.figure.other": "{one}; {five}; {fifteen} bei {cores} Kernen",
 
