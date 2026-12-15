@@ -678,6 +678,8 @@ export const de = {
   "told.setup.no-system-named": "Es wurde kein System genannt.",
   "told.setup.cannot-fetch": "{name} liess sich nicht herunterladen.",
   "told.setup.not-what-was-expected": "Was für {name} ankam, ist nicht das Erwartete und wurde verworfen.",
+  "told.setup.boot-reverted": "Die neuen Startdateien haben die Startprüfung nicht bestanden. Die bisherige Installation bleibt ausgewählt.",
+  "told.setup.boot-repair": "Die Wiederherstellung von config.txt liess sich nicht bestätigen. Lass das Gerät eingeschaltet und stelle die Sicherung vor dem Neustart wieder her.",
   "told.setup.boot-switch-unavailable": "Ein sicherer Wechsel zu den Startdateien aus {name} ist nicht möglich. Die bisherige Installation bleibt unverändert.",
   "told.setup.boot-cleanup-failed": "Die temporären Dateien aus {name} liessen sich nicht vollständig entfernen. Die bisherige Installation bleibt unverändert.",
   "told.setup.cannot-unpack": "{name} liess sich nicht entpacken.",

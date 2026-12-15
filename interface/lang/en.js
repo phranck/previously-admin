@@ -701,6 +701,8 @@ export const en = {
   "told.setup.no-system-named": "No system was named.",
   "told.setup.cannot-fetch": "{name} could not be downloaded.",
   "told.setup.not-what-was-expected": "What arrived for {name} is not what was expected, so it was thrown away.",
+  "told.setup.boot-reverted": "The new boot files did not pass the startup check. The previous installation remains selected.",
+  "told.setup.boot-repair": "The system could not verify the restored config.txt. Keep the device on and recover the backup before restarting.",
   "told.setup.boot-switch-unavailable": "The system cannot safely switch to the boot files in {name}. The current installation is unchanged.",
   "told.setup.boot-cleanup-failed": "The system could not remove all temporary files from {name}. The current installation is unchanged.",
   "told.setup.cannot-unpack": "{name} could not be unpacked.",

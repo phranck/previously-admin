@@ -678,6 +678,8 @@ export const sv = {
   "told.setup.no-system-named": "Inget system angavs.",
   "told.setup.cannot-fetch": "{name} kunde inte laddas ned.",
   "told.setup.not-what-was-expected": "Det som kom för {name} är inte det som väntades och kastades.",
+  "told.setup.boot-reverted": "De nya startfilerna klarade inte startkontrollen. Den tidigare installationen är fortfarande vald.",
+  "told.setup.boot-repair": "Det gick inte att verifiera återställningen av config.txt. Låt enheten vara på och återställ säkerhetskopian innan du startar om.",
   "told.setup.boot-switch-unavailable": "Systemet kan inte byta till startfilerna i {name} på ett säkert sätt. Den nuvarande installationen är oförändrad.",
   "told.setup.boot-cleanup-failed": "Alla tillfälliga filer från {name} kunde inte tas bort. Den nuvarande installationen är oförändrad.",
   "told.setup.cannot-unpack": "{name} kunde inte packas upp.",

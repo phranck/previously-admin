@@ -306,4 +306,10 @@ def test_boot_update_failures_have_distinct_local_messages(language, english):
         assert PLACE.findall(line) == ["name"]
         if language != "en":
             assert line != english[key]
-    assert words[keys[0]] != words[keys[1]]
+    outcomes = ("told.setup.boot-reverted", "told.setup.boot-repair")
+    for key in outcomes:
+        assert words[key].strip() and not PLACE.findall(words[key])
+        if language != "en":
+            assert words[key] != english[key]
+    assert "config.txt" in words[outcomes[1]]
+    assert len({words[key] for key in keys + outcomes}) == 4
