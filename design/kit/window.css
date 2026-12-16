@@ -103,7 +103,7 @@ nx-window[flush] .pane { padding: 0; }
    straight into the bar. Measured in the File Viewer: its contents reach row
    534, the bar's shadow is row 535, and there is no gray between them. A
    window with no bar keeps its eight, which the Preferences panel does. */
-nx-window:not([fixed]) .pane { padding-bottom: 0; }
+nx-window:not([fixed]):not([embedded]) .pane { padding-bottom: 0; }
 
 /* A resizable window ends in a bar across its whole width, not in a corner.
    Measured off the original: one row of shadow, one of light, then six of
@@ -141,3 +141,22 @@ nx-window .resizer .end:last-child {
 }
 nx-window .resizer .middle { flex: 1; }
 
+
+/* A document supplies the width and the content supplies the height. */
+nx-window[embedded] {
+  position: static;
+  min-width: 0;
+  min-height: 0;
+}
+nx-window[embedded] > .titlebar {
+  cursor: default;
+  height: auto;
+  min-height: calc(var(--title-ledge) + var(--title-height));
+  background-color: var(--title-key-face);
+}
+nx-window[embedded] > .titlebar > .title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+nx-window[embedded] > .pane { gap: var(--pane-pad); }

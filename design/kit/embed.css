@@ -1,0 +1,23 @@
+/* Document distribution only. Keep the Installer's white selection and
+   count only rows still shown after a filter or a change of sort order. */
+nx-window[embedded] nx-table {
+  --list-face: #d4d3d4;
+  --list-stripe: #c6c5c6;
+  background: var(--list-face);
+}
+
+nx-window[embedded] nx-table > table > tbody > tr {
+  background: var(--list-face);
+}
+
+nx-window[embedded] nx-table > table > tbody > tr:where(:nth-child(even of tr:not([hidden]))) {
+  background: var(--list-stripe);
+}
+
+nx-window[embedded] nx-table > table > tbody button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* A host document may supply a separate default font for native tables. */
+nx-window[embedded] nx-table > table { font: inherit; }

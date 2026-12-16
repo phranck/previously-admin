@@ -6,8 +6,10 @@
  * styles together:
  *
  *   base                                      the tokens, the reset and the two edges
+ *   viewport                                  coordinates shared by windows and pop-up lists
  *   desk                                      what the desk remembers, and the gestures
  *   keys                                      the keyboard of a composite control: one stop for Tab, and arrows
+ *   frame                                     the title bar and pane of a window in a document or on the desk
  *   nx-window                                 a frame that drags, resizes, closes and remembers
  *   nx-menu, nx-menu-item, nx-menu-separator  the menu, its entries and the gaps between groups
  *   nx-popup                                  a button that brings up a list of choices while it is held
@@ -22,6 +24,7 @@
  *   field                                     a text field, white, sunken and a line tall
  *   group                                     a titled group, its name set into the groove round it
  *   list                                      a selection list in NeXT's light gray, the chosen row white
+ *   nx-table                                  a table with sortable columns
  *   browser                                   a browser's titled columns and folder arrows, as the Open panel has them
  *   choices                                   a row of raised cells, the chosen one white, and how the keyboard and assistive technology choose among cells and rows
  *   nx-slider                                 a knob in a trough, moving between the steps it is given
@@ -33,117 +36,9 @@
  * reaches them and the design tokens carry through.
  */
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-const STORE = "nextstep-workspace:v4";
-
-/* --- what the desk remembers -------------------------------------------- */
-
-/**
- * What the desk keeps about one element, under that element's name. Each
- * element writes the keys it uses and reads them back, so every key may be
- * missing.
- * @typedef {object} Remembered
- * @property {boolean} [open] - A window: whether it is open.
- * @property {number} [x] - A window or the menu: its left edge.
- * @property {number} [y] - A window or the menu: its top edge.
- * @property {number} [w] - A window: its width.
- * @property {number} [h] - A window: its height.
- * @property {string} [front] - The desk: the name of the window in front, or
- *   "" where the desk itself is.
- * @property {Record<string, number>} [places] - The dock: which slot each tile
- *   stands in, by the tile's name.
- */
-
-/** @returns {Record<string, Remembered>} Everything saved about the desk, or
- *  an empty record. */
-function readState() {
-  try { return JSON.parse(localStorage.getItem(STORE) ?? "{}") ?? {}; }
-  catch { return {}; }
-}
-
-/**
- * Writes one element's state, leaving every other one untouched.
- * @param {string} name - What the element calls itself.
- * @param {Remembered} state - The keys to merge in.
- */
-function remember(name, state) {
-  const all = readState();
-  all[name] = { ...(all[name] ?? {}), ...state };
-  localStorage.setItem(STORE, JSON.stringify(all));
-}
-
-/** @param {string} name @returns {Remembered} That element's saved state. */
-function recall(name) {
-  return readState()[name] ?? {};
-}
-
-/* --- how large the desk is drawn -----------------------------------------
-
-   Everything here is measured off NeXTSTEP at its own 1120 by 832: a tile is
-   68, a menu row is 20, the type is 12. On the screen that machine had, that
-   is what those things were. On a 32 inch panel it is small, and the answer is
-   to draw the same desk larger rather than to pick new numbers, which would
-   be a second set of measurements and the end of every one of them being the
-   original's.
-
-   CSS zoom, because it is the one thing that scales a layout rather than a
-   picture of one: the pointer lands where it looks, a window measures what it
-   is, and the dock stays against the edge. Any multiplier is allowed. The
-   icons are bitmaps, so a step that is neither whole nor half draws their
-   pixels across fractions of a screen pixel, and that is accepted here.
-   Which steps are offered is the interface's to say, in app/size.js. */
-
 /** How large the desk is drawn, as a multiplier. */
 function deskScale() {
   return Number(getComputedStyle(document.body).zoom) || 1;
-}
-
-/**
- * Draws the desk at that size.
- * @param {number} scale - A multiplier, such as 1, 1.25 or 2.
- *
- * Drawing larger leaves less room: at twice the size a desk 1200 across is
- * 600 wide in the units a window's own position is written in, and a window
- * at 700 is then off the screen with no way back to it. So everything is
- * gathered in afterwards.
- */
-function setDeskScale(scale) {
-  document.body.style.zoom = String(scale);
-  gatherWindows();
-}
-
-/**
- * Brings any window that is off the desk back onto it, as far as
- * `heldOnTheDesk()` holds a window carried there, and makes any that is
- * larger than the desk as large as the desk, starting at its edge, which is
- * what keeps its resize bar where a pointer can reach it. A fixed window has
- * no bar and keeps its size.
- */
-function gatherWindows() {
-  for (const window_ of document.querySelectorAll("nx-window")) {
-    if (window_.hidden) continue;
-    let changed = false;
-    if (!window_.hasAttribute("fixed")) {
-      const held = window_.sizeOnDesk(window_.offsetWidth, window_.offsetHeight);
-      if (held.width < window_.offsetWidth) {
-        window_.style.width = held.width + "px";
-        window_.style.left = "0px";
-        changed = true;
-      }
-      if (held.height < window_.offsetHeight) {
-        window_.style.height = held.height + "px";
-        window_.style.top = "0px";
-        changed = true;
-      }
-    }
-    const { left, top } = heldOnTheDesk(window_.offsetLeft, window_.offsetTop);
-    if (left !== window_.offsetLeft || top !== window_.offsetTop) {
-      window_.style.left = left + "px";
-      window_.style.top = top + "px";
-      changed = true;
-    }
-    if (changed) window_.save?.();
-  }
 }
 
 /* --- the two units, and the three doors between them ---------------------
@@ -225,6 +120,114 @@ function deskRect(element) {
  *  window's own left and top are written in, which zoom does not change. */
 function deskRoom() {
   return { width: onDesk(innerWidth), height: onDesk(innerHeight) };
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const STORE = "nextstep-workspace:v4";
+
+/* --- what the desk remembers -------------------------------------------- */
+
+/**
+ * What the desk keeps about one element, under that element's name. Each
+ * element writes the keys it uses and reads them back, so every key may be
+ * missing.
+ * @typedef {object} Remembered
+ * @property {boolean} [open] - A window: whether it is open.
+ * @property {number} [x] - A window or the menu: its left edge.
+ * @property {number} [y] - A window or the menu: its top edge.
+ * @property {number} [w] - A window: its width.
+ * @property {number} [h] - A window: its height.
+ * @property {string} [front] - The desk: the name of the window in front, or
+ *   "" where the desk itself is.
+ * @property {Record<string, number>} [places] - The dock: which slot each tile
+ *   stands in, by the tile's name.
+ */
+
+/** @returns {Record<string, Remembered>} Everything saved about the desk, or
+ *  an empty record. */
+function readState() {
+  try { return JSON.parse(localStorage.getItem(STORE) ?? "{}") ?? {}; }
+  catch { return {}; }
+}
+
+/**
+ * Writes one element's state, leaving every other one untouched.
+ * @param {string} name - What the element calls itself.
+ * @param {Remembered} state - The keys to merge in.
+ */
+function remember(name, state) {
+  const all = readState();
+  all[name] = { ...(all[name] ?? {}), ...state };
+  localStorage.setItem(STORE, JSON.stringify(all));
+}
+
+/** @param {string} name @returns {Remembered} That element's saved state. */
+function recall(name) {
+  return readState()[name] ?? {};
+}
+
+/* --- how large the desk is drawn -----------------------------------------
+
+   Everything here is measured off NeXTSTEP at its own 1120 by 832: a tile is
+   68, a menu row is 20, the type is 12. On the screen that machine had, that
+   is what those things were. On a 32 inch panel it is small, and the answer is
+   to draw the same desk larger rather than to pick new numbers, which would
+   be a second set of measurements and the end of every one of them being the
+   original's.
+
+   CSS zoom, because it is the one thing that scales a layout rather than a
+   picture of one: the pointer lands where it looks, a window measures what it
+   is, and the dock stays against the edge. Any multiplier is allowed. The
+   icons are bitmaps, so a step that is neither whole nor half draws their
+   pixels across fractions of a screen pixel, and that is accepted here.
+   Which steps are offered is the interface's to say, in app/size.js. */
+
+/**
+ * Draws the desk at that size.
+ * @param {number} scale - A multiplier, such as 1, 1.25 or 2.
+ *
+ * Drawing larger leaves less room: at twice the size a desk 1200 across is
+ * 600 wide in the units a window's own position is written in, and a window
+ * at 700 is then off the screen with no way back to it. So everything is
+ * gathered in afterwards.
+ */
+function setDeskScale(scale) {
+  document.body.style.zoom = String(scale);
+  gatherWindows();
+}
+
+/**
+ * Brings any window that is off the desk back onto it, as far as
+ * `heldOnTheDesk()` holds a window carried there, and makes any that is
+ * larger than the desk as large as the desk, starting at its edge, which is
+ * what keeps its resize bar where a pointer can reach it. A fixed window has
+ * no bar and keeps its size.
+ */
+function gatherWindows() {
+  for (const window_ of document.querySelectorAll("nx-window")) {
+    if (window_.hidden || window_.hasAttribute("embedded")) continue;
+    let changed = false;
+    if (!window_.hasAttribute("fixed")) {
+      const held = window_.sizeOnDesk(window_.offsetWidth, window_.offsetHeight);
+      if (held.width < window_.offsetWidth) {
+        window_.style.width = held.width + "px";
+        window_.style.left = "0px";
+        changed = true;
+      }
+      if (held.height < window_.offsetHeight) {
+        window_.style.height = held.height + "px";
+        window_.style.top = "0px";
+        changed = true;
+      }
+    }
+    const { left, top } = heldOnTheDesk(window_.offsetLeft, window_.offsetTop);
+    if (left !== window_.offsetLeft || top !== window_.offsetTop) {
+      window_.style.left = left + "px";
+      window_.style.top = top + "px";
+      changed = true;
+    }
+    if (changed) window_.save?.();
+  }
 }
 
 /**
@@ -470,7 +473,8 @@ addEventListener("keydown", (event) => {
  * is the one a reader would call the frontmost.
  */
 function restoreFront() {
-  const windows = [...document.querySelectorAll("nx-window")];
+  const windows = [...document.querySelectorAll("nx-window")]
+    .filter((window_) => !window_.hasAttribute("embedded"));
   for (const window_ of windows) window_.setAttribute("inactive", "");
   const remembered = recall("desk").front;
   const open = windows.filter((window_) => !window_.hidden);
@@ -519,7 +523,7 @@ addEventListener("pointerdown", (event) => {
   if (event.target instanceof Element
       && event.target.closest("nx-window, nx-menu, nx-dock, nx-floor, nx-ask")) return;
   for (const window_ of document.querySelectorAll("nx-window")) {
-    window_.setAttribute("inactive", "");
+    if (!window_.hasAttribute("embedded")) window_.setAttribute("inactive", "");
   }
   remember("desk", { front: "" });
   document.dispatchEvent(new CustomEvent("nx-front", { detail: { name: "" } }));
@@ -1096,6 +1100,52 @@ function roveThrough(host, items, arrows, enter = EnterDoes.DoubleClick) {
     (event) => keyThroughItems(event, usableItems(items()), arrows, enter));
 }
 
+/** The part of nx-window shared by a document and the desktop. */
+class NxWindowFrame extends HTMLElement {
+  connectedCallback() {
+    if (this.ready) return;
+    this.ready = true;
+
+    const content = [...this.childNodes];
+    this.replaceChildren();
+
+    /** @type {HTMLElement} */
+    this.bar = this.build("div", "titlebar");
+    const title = this.build("div", "title");
+    title.textContent = this.getAttribute("title") ?? "";
+    this.removeAttribute("title");         /* or the browser shows a tooltip */
+    this.bar.append(title);
+
+    /** @type {HTMLElement} */
+    this.pane = this.build("div", "pane");
+    this.pane.append(...content);
+    this.append(this.bar, this.pane);
+  }
+
+  /**
+   * Puts a different name in the title bar.
+   * @param {string} text - What the window is about now.
+   *
+   * For a window that says something about whatever was chosen, where the
+   * name is the difference between two of them.
+   */
+  rename(text) {
+    const title = this.bar?.querySelector(".title");
+    if (title) title.textContent = text;
+  }
+
+  /**
+   * @param {string} tag - Which element.
+   * @param {string} className - What the stylesheet knows it by.
+   * @returns {HTMLElement} A child element, appended nowhere yet.
+   */
+  build(tag, className) {
+    const el = document.createElement(tag);
+    el.className = className;
+    return el;
+  }
+}
+
 /* --- nx-window ---------------------------------------------------------- */
 
 /** What every window's close button is called to assistive technology, in
@@ -1195,7 +1245,8 @@ const Arranging = Object.freeze({
  * going. The keyboard stays on what held it in the window throughout, and the
  * window wears a ring while the mode lasts.
  *
- * @attr name   - What it is called in storage and to the menu. Required.
+ * @attr embedded - A stationary frame in document flow. Set before connection.
+ * @attr name   - Required on the desk for storage and the menu.
  * @attr title  - The text in the bar.
  * @attr x y w h - Where it starts, before anything was remembered.
  * @attr min-w min-h - The floor its content needs.
@@ -1203,7 +1254,7 @@ const Arranging = Object.freeze({
  * @fires nx-front - It has come to the front, carrying its `name`. The main
  *   menu belongs to whatever is in front, so this is what it follows.
  */
-class NxWindow extends HTMLElement {
+class NxWindow extends NxWindowFrame {
   /** @type {HTMLButtonElement | null} The close button in the title bar,
    *  which `nameTheCloseButtons()` names; `null` until the window is built. */
   closer = null;
@@ -1219,56 +1270,21 @@ class NxWindow extends HTMLElement {
 
   connectedCallback() {
     if (this.ready) return;
-    this.ready = true;
+    super.connectedCallback();
+    if (this.hasAttribute("embedded")) return;
 
-    const content = [...this.childNodes];
-    this.replaceChildren();
-
-    /** @type {HTMLElement} */
-    this.bar = this.build("div", "titlebar");
-    this.bar.append(this.build("i", "art wbtn mini"));
-    const title = this.build("div", "title");
-    title.textContent = this.getAttribute("title") ?? "";
-    this.removeAttribute("title");         /* or the browser shows a tooltip */
+    this.bar.prepend(this.build("i", "art wbtn mini"));
     const close = document.createElement("button");
     close.type = "button";
     close.className = "art wbtn close";
     if (closeButtonName) close.setAttribute("aria-label", closeButtonName);
     this.closer = close;
-    this.bar.append(title, close);
-
-    /** @type {HTMLElement} */
-    this.pane = this.build("div", "pane");
-    this.pane.append(...content);
-    this.append(this.bar, this.pane);
+    this.bar.append(close);
 
     if (!this.hasAttribute("fixed")) this.addResizer();
     if (this.hasAttribute("drop")) this.acceptDrops();
     this.place();
     this.wire(close);
-  }
-
-  /**
-   * Puts a different name in the title bar.
-   * @param {string} text - What the window is about now.
-   *
-   * For a window that says something about whatever was chosen, where the
-   * name is the difference between two of them.
-   */
-  rename(text) {
-    const title = this.bar?.querySelector(".title");
-    if (title) title.textContent = text;
-  }
-
-  /**
-   * @param {string} tag - Which element.
-   * @param {string} className - What the stylesheet knows it by.
-   * @returns {HTMLElement} A child element, appended nowhere yet.
-   */
-  build(tag, className) {
-    const el = document.createElement(tag);
-    el.className = className;
-    return el;
   }
 
   /** Puts the window where it was left, or where its attributes say. */
@@ -1380,6 +1396,7 @@ class NxWindow extends HTMLElement {
    * would come back in the corner at no size at all.
    */
   save() {
+    if (this.hasAttribute("embedded")) return;
     /** @type {Remembered} */
     const state = { open: !this.hidden };
     if (!this.hidden) {
@@ -1401,9 +1418,11 @@ class NxWindow extends HTMLElement {
    *   front raises nothing and the menu is not rewritten for nothing.
    */
   raise() {
+    if (this.hasAttribute("embedded")) return;
     if (!this.hasAttribute("inactive") && this.style.zIndex) return;
     let highest = 10;
     for (const other of document.querySelectorAll("nx-window")) {
+      if (other.hasAttribute("embedded")) continue;
       highest = Math.max(highest, Number(other.style.zIndex) || 10);
       other.setAttribute("inactive", "");
     }
@@ -1430,6 +1449,7 @@ class NxWindow extends HTMLElement {
    * to the main menu, and one that is up already keeps what it had.
    */
   open(asker) {
+    if (this.hasAttribute("embedded")) return;
     const holding = document.activeElement;
     if (holding instanceof HTMLElement && holding !== document.body && !this.contains(holding)) {
       this.returnTo = holding;
@@ -1458,6 +1478,7 @@ class NxWindow extends HTMLElement {
    * Anywhere else it stays where it is.
    */
   close() {
+    if (this.hasAttribute("embedded")) return;
     /* A window being moved or resized from the keyboard stops where it is,
        which the save below writes down. */
     this.endTheMode(true);
@@ -1526,6 +1547,7 @@ class NxWindow extends HTMLElement {
    * anything in the page does, and it stops listening when it ends.
    */
   arrange(kind) {
+    if (this.hasAttribute("embedded")) return;
     this.endTheMode(true);
     this.raise();
     /** @type {(event: KeyboardEvent) => void} */
@@ -2092,12 +2114,18 @@ class NxPopup extends HTMLElement {
     this.button.append(this.label, mark);
     this.append(this.button);
 
-    this.button.addEventListener("pointerdown", (event) => this.held(event));
+    /* On a touch screen the click lands on whatever is under the finger
+       after release. Opening on press would choose the new item at once. */
+    let tapped = false;
+    this.button.addEventListener("pointerdown", (event) => {
+      tapped = event.pointerType === "touch" && !!this.closest("nx-window[embedded]");
+      if (!tapped) this.held(event);
+    });
     /* Enter and Space press a button by a click that counts no pointer press,
        which is what tells it apart from the click a pointer's press and
        release make over the button, the one `held()` has already answered. */
     this.button.addEventListener("click", (event) => {
-      if (event.detail === 0) this.openForKeys();
+      if (tapped || event.detail === 0) this.openForKeys();
     });
     this.button.addEventListener("keydown", (event) => {
       if (COLUMN_STEPS[event.key] === undefined) return;
@@ -2128,6 +2156,12 @@ class NxPopup extends HTMLElement {
     if (!this.button) return;
     this.label.textContent =
       this.choices.find((choice) => choice.value === this.value)?.label ?? "";
+    const label = this.getAttribute("aria-label");
+    if (label) {
+      this.button.setAttribute("aria-label", [label, this.label.textContent].filter(Boolean).join(", "));
+    } else {
+      this.button.removeAttribute("aria-label");
+    }
     this.button.disabled = this.choices.length < 2;
   }
 
@@ -2144,22 +2178,25 @@ class NxPopup extends HTMLElement {
     event.preventDefault();
     const list = this.raiseList();
 
-    const under = (/** @type {PointerEvent} */ pointer) => document
-      .elementFromPoint(pointer.clientX, pointer.clientY)
-      ?.closest(".popup-list nx-menu-item");
+    const under = (/** @type {PointerEvent} */ pointer) => {
+      const item = document.elementFromPoint(pointer.clientX, pointer.clientY)
+        ?.closest("nx-menu-item");
+      return item?.parentElement === list ? item : null;
+    };
     const follow = (/** @type {PointerEvent} */ pointer) => {
       const item = under(pointer);
       for (const each of list.children) each.toggleAttribute("lit", each === item);
     };
     const finish = (/** @type {PointerEvent} */ pointer) => {
       removeEventListener("pointermove", follow);
+      removeEventListener("pointerup", finish);
       removeEventListener("pointercancel", finish);
       const item = pointer.type === "pointerup" ? under(pointer) : null;
-      this.settle(list, item instanceof HTMLElement ? item : null);
+      this.settle(list, item);
     };
     addEventListener("pointermove", follow);
-    addEventListener("pointerup", finish, { once: true });
-    addEventListener("pointercancel", finish, { once: true });
+    addEventListener("pointerup", finish);
+    addEventListener("pointercancel", finish);
   }
 
   /**
@@ -2231,9 +2268,20 @@ class NxPopup extends HTMLElement {
     const list = document.createElement("div");
     list.className = "popup-list";
     list.setAttribute("role", "listbox");
+    if (this.closest("nx-window[embedded]")) {
+      list.setAttribute("data-nx-embedded", "");
+      this.placement = new AbortController();
+      const options = { signal: this.placement.signal, capture: true };
+      const place = () => this.place(list);
+      addEventListener("scroll", place, options);
+      addEventListener("resize", place, options);
+    }
+    const label = this.getAttribute("aria-label") || this.label.textContent;
+    if (label) list.setAttribute("aria-label", label);
     for (const choice of this.choices) {
       const item = document.createElement("nx-menu-item");
       item.setAttribute("role", "option");
+      item.tabIndex = -1;
       item.dataset.value = choice.value;
       item.textContent = choice.label;
       const chosen = choice.value === this.value;
@@ -2255,6 +2303,7 @@ class NxPopup extends HTMLElement {
    *   was, which changes nothing.
    */
   settle(list, item) {
+    this.placement?.abort();
     list.remove();
     this.button.setAttribute("aria-expanded", "false");
     if (item === null || item.dataset.value === this.value) return;
@@ -4091,6 +4140,47 @@ class NxViewer extends HTMLElement {
   }
 }
 
+/**
+ * A native table with one header row. A direct button in a column heading
+ * sorts each body independently. Use data-sort on a cell for a key distinct
+ * from its contents, for example a status rank. Equal keys keep their order.
+ * @fires nx-sort - The zero-based column and its aria-sort direction.
+ */
+class NxTable extends HTMLElement {
+  connectedCallback() {
+    if (this.ready) return;
+    this.ready = true;
+    this.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("thead > tr > th > button");
+      const header = button?.parentElement;
+      const table = header?.closest("table");
+      if (!(header instanceof HTMLTableCellElement) || table?.parentElement !== this) return;
+      const column = header.cellIndex;
+      const descending = header.getAttribute("aria-sort") === "ascending";
+      const direction = descending ? "descending" : "ascending";
+      const language = this.closest("[lang]")?.getAttribute("lang") || undefined;
+      const order = new Intl.Collator(language, { numeric: true, sensitivity: "base" });
+      for (const body of table.tBodies) {
+        const lines = [...body.children].filter((child) => child instanceof HTMLTableRowElement);
+        const rows = lines.map((row) => {
+          const cell = row.cells[column];
+          return { row, key: cell?.dataset.sort ?? cell?.textContent?.trim() ?? "" };
+        });
+        rows.sort((a, b) => order.compare(a.key, b.key) * (descending ? -1 : 1));
+        body.append(...rows.map(({ row }) => row));
+      }
+      for (const other of table.tHead?.querySelectorAll("[aria-sort]") ?? []) {
+        other.removeAttribute("aria-sort");
+      }
+      header.setAttribute("aria-sort", direction);
+      this.dispatchEvent(new CustomEvent("nx-sort", {
+        bubbles: true, detail: { column, direction },
+      }));
+    });
+  }
+}
+
 /* --- choosing among cells and rows ---------------------------------------- */
 
 /**
@@ -4830,6 +4920,7 @@ export function defineTheKit() {
   ["nx-notifications", NxNotifications],
   ["nx-notification", NxNotification],
   ["nx-viewer", NxViewer],
+  ["nx-table", NxTable],
   ["nx-slider", NxSlider],
   ["nx-chart", NxChart],
   ["nx-leds", NxLeds],
@@ -4892,10 +4983,12 @@ export {
   NxScroller,
   NxShelf,
   NxSlider,
+  NxTable,
   NxThing,
   NxTile,
   NxViewer,
   NxWindow,
+  NxWindowFrame,
   RESIZE_KEY,
   RIGHT_BUTTON,
   ROW_STEPS,
