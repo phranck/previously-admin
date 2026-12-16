@@ -15,6 +15,7 @@ import type {
   NxScroller,
   NxShelf,
   NxSlider,
+  NxTable,
   NxThing,
   NxTile,
   NxViewer,
@@ -38,6 +39,7 @@ declare global {
     "nx-notifications": NxNotifications;
     "nx-notification": NxNotification;
     "nx-viewer": NxViewer;
+    "nx-table": NxTable;
     "nx-slider": NxSlider;
     "nx-chart": NxChart;
     "nx-leds": NxLeds;

@@ -97,7 +97,8 @@ const Arranging = Object.freeze({
  * going. The keyboard stays on what held it in the window throughout, and the
  * window wears a ring while the mode lasts.
  *
- * @attr name   - What it is called in storage and to the menu. Required.
+ * @attr embedded - A stationary frame in document flow. Set before connection.
+ * @attr name   - Required on the desk for storage and the menu.
  * @attr title  - The text in the bar.
  * @attr x y w h - Where it starts, before anything was remembered.
  * @attr min-w min-h - The floor its content needs.
@@ -105,7 +106,7 @@ const Arranging = Object.freeze({
  * @fires nx-front - It has come to the front, carrying its `name`. The main
  *   menu belongs to whatever is in front, so this is what it follows.
  */
-class NxWindow extends HTMLElement {
+class NxWindow extends NxWindowFrame {
   /** @type {HTMLButtonElement | null} The close button in the title bar,
    *  which `nameTheCloseButtons()` names; `null` until the window is built. */
   closer = null;
@@ -121,56 +122,21 @@ class NxWindow extends HTMLElement {
 
   connectedCallback() {
     if (this.ready) return;
-    this.ready = true;
+    super.connectedCallback();
+    if (this.hasAttribute("embedded")) return;
 
-    const content = [...this.childNodes];
-    this.replaceChildren();
-
-    /** @type {HTMLElement} */
-    this.bar = this.build("div", "titlebar");
-    this.bar.append(this.build("i", "art wbtn mini"));
-    const title = this.build("div", "title");
-    title.textContent = this.getAttribute("title") ?? "";
-    this.removeAttribute("title");         /* or the browser shows a tooltip */
+    this.bar.prepend(this.build("i", "art wbtn mini"));
     const close = document.createElement("button");
     close.type = "button";
     close.className = "art wbtn close";
     if (closeButtonName) close.setAttribute("aria-label", closeButtonName);
     this.closer = close;
-    this.bar.append(title, close);
-
-    /** @type {HTMLElement} */
-    this.pane = this.build("div", "pane");
-    this.pane.append(...content);
-    this.append(this.bar, this.pane);
+    this.bar.append(close);
 
     if (!this.hasAttribute("fixed")) this.addResizer();
     if (this.hasAttribute("drop")) this.acceptDrops();
     this.place();
     this.wire(close);
-  }
-
-  /**
-   * Puts a different name in the title bar.
-   * @param {string} text - What the window is about now.
-   *
-   * For a window that says something about whatever was chosen, where the
-   * name is the difference between two of them.
-   */
-  rename(text) {
-    const title = this.bar?.querySelector(".title");
-    if (title) title.textContent = text;
-  }
-
-  /**
-   * @param {string} tag - Which element.
-   * @param {string} className - What the stylesheet knows it by.
-   * @returns {HTMLElement} A child element, appended nowhere yet.
-   */
-  build(tag, className) {
-    const el = document.createElement(tag);
-    el.className = className;
-    return el;
   }
 
   /** Puts the window where it was left, or where its attributes say. */
@@ -282,6 +248,7 @@ class NxWindow extends HTMLElement {
    * would come back in the corner at no size at all.
    */
   save() {
+    if (this.hasAttribute("embedded")) return;
     /** @type {Remembered} */
     const state = { open: !this.hidden };
     if (!this.hidden) {
@@ -303,9 +270,11 @@ class NxWindow extends HTMLElement {
    *   front raises nothing and the menu is not rewritten for nothing.
    */
   raise() {
+    if (this.hasAttribute("embedded")) return;
     if (!this.hasAttribute("inactive") && this.style.zIndex) return;
     let highest = 10;
     for (const other of document.querySelectorAll("nx-window")) {
+      if (other.hasAttribute("embedded")) continue;
       highest = Math.max(highest, Number(other.style.zIndex) || 10);
       other.setAttribute("inactive", "");
     }
@@ -332,6 +301,7 @@ class NxWindow extends HTMLElement {
    * to the main menu, and one that is up already keeps what it had.
    */
   open(asker) {
+    if (this.hasAttribute("embedded")) return;
     const holding = document.activeElement;
     if (holding instanceof HTMLElement && holding !== document.body && !this.contains(holding)) {
       this.returnTo = holding;
@@ -360,6 +330,7 @@ class NxWindow extends HTMLElement {
    * Anywhere else it stays where it is.
    */
   close() {
+    if (this.hasAttribute("embedded")) return;
     /* A window being moved or resized from the keyboard stops where it is,
        which the save below writes down. */
     this.endTheMode(true);
@@ -428,6 +399,7 @@ class NxWindow extends HTMLElement {
    * anything in the page does, and it stops listening when it ends.
    */
   arrange(kind) {
+    if (this.hasAttribute("embedded")) return;
     this.endTheMode(true);
     this.raise();
     /** @type {(event: KeyboardEvent) => void} */

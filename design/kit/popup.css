@@ -54,3 +54,10 @@ nx-popup .popup-button:disabled .popup-mark {
   width: max-content;
   background: var(--light);
 }
+
+/* The button's rectangle is in viewport coordinates even on a scrolled page. */
+.popup-list[data-nx-embedded] {
+  position: fixed;
+  max-height: 100vh;
+  overflow: auto;
+}

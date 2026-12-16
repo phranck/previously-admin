@@ -30,6 +30,8 @@ interface NextEvents {
   "nx-undock": CustomEvent<{ value: string }>;
   /** A pop-up list's choice changed. */
   "nx-pick": CustomEvent<{ value: string }>;
+  /** A table sorted its rows by a zero-based column and an aria-sort direction. */
+  "nx-sort": CustomEvent<{ column: number; direction: "ascending" | "descending" }>;
   /** A slider landed on another step. */
   "nx-slide": CustomEvent<{ value: SliderValue | undefined }>;
   /** Somebody typed into the terminal view. */

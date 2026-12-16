@@ -707,7 +707,7 @@ nx-window[flush] .pane { padding: 0; }
    straight into the bar. Measured in the File Viewer: its contents reach row
    534, the bar's shadow is row 535, and there is no gray between them. A
    window with no bar keeps its eight, which the Preferences panel does. */
-nx-window:not([fixed]) .pane { padding-bottom: 0; }
+nx-window:not([fixed]):not([embedded]) .pane { padding-bottom: 0; }
 
 /* A resizable window ends in a bar across its whole width, not in a corner.
    Measured off the original: one row of shadow, one of light, then six of
@@ -744,6 +744,26 @@ nx-window .resizer .end:last-child {
     0 100% / 100% calc(100% - var(--resize-lip)) no-repeat;
 }
 nx-window .resizer .middle { flex: 1; }
+
+
+/* A document supplies the width and the content supplies the height. */
+nx-window[embedded] {
+  position: static;
+  min-width: 0;
+  min-height: 0;
+}
+nx-window[embedded] > .titlebar {
+  cursor: default;
+  height: auto;
+  min-height: calc(var(--title-ledge) + var(--title-height));
+  background-color: var(--title-key-face);
+}
+nx-window[embedded] > .titlebar > .title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+nx-window[embedded] > .pane { gap: var(--pane-pad); }
 
 /* --- nx-menu ------------------------------------------------------------ */
 
@@ -962,6 +982,13 @@ nx-popup .popup-button:disabled .popup-mark {
   z-index: 95;
   width: max-content;
   background: var(--light);
+}
+
+/* The button's rectangle is in viewport coordinates even on a scrolled page. */
+.popup-list[data-nx-embedded] {
+  position: fixed;
+  max-height: 100vh;
+  overflow: auto;
 }
 
 /* --- nx-dock ------------------------------------------------------------ */
@@ -2087,6 +2114,64 @@ textarea.entry:focus { outline: var(--focus-ring) solid var(--black); outline-of
 .option:focus-visible {
   outline: var(--focus-ring) solid var(--black);
   outline-offset: calc(-1 * (var(--focus-gap) + var(--focus-ring)));
+}
+
+/* The Installer's sunken list and white highlight, with native table layout
+   so a column keeps its width across rows, including rows holding controls. */
+nx-table {
+  display: block;
+  min-width: 0;
+  overflow-x: auto;
+  background: var(--light);
+  border: var(--edge-border) solid;
+  border-image: var(--sunken);
+  padding: var(--edge-border) 0 0 var(--edge-border);
+}
+nx-table > table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  text-align: start;
+}
+nx-table > table > tbody > tr > :is(th, td) {
+  height: var(--list-row);
+  padding: var(--list-inset) var(--choice-pad-inline);
+  vertical-align: middle;
+  text-align: start;
+}
+nx-table > table > tbody > tr:is([chosen], :focus-within) {
+  background: var(--white);
+}
+nx-table > table > thead > tr > th {
+  padding: 0;
+  height: var(--row);
+}
+nx-table > table > thead > tr > th > button {
+  --button-pad-inline: var(--choice-pad-inline);
+  width: 100%;
+  height: 100%;
+  min-height: calc(var(--row) + var(--choice-pad-block));
+  font-weight: bold;
+  text-align: start;
+  white-space: nowrap;
+}
+nx-table button:focus-visible {
+  outline-offset: calc(-1 * (var(--focus-gap) + 2 * var(--focus-ring)));
+}
+nx-table > table > thead > tr > th > button::after {
+  content: "";
+  display: inline-block;
+  margin-inline-start: var(--reading-gap);
+  width: var(--branch-size);
+  height: var(--branch-size);
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+nx-table > table > thead > tr > th[aria-sort="ascending"] > button::after {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+nx-table > table > thead > tr > th[aria-sort="descending"] > button::after {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
 /* --- a browser ----------------------------------------------------------- */

@@ -55,12 +55,18 @@ class NxPopup extends HTMLElement {
     this.button.append(this.label, mark);
     this.append(this.button);
 
-    this.button.addEventListener("pointerdown", (event) => this.held(event));
+    /* On a touch screen the click lands on whatever is under the finger
+       after release. Opening on press would choose the new item at once. */
+    let tapped = false;
+    this.button.addEventListener("pointerdown", (event) => {
+      tapped = event.pointerType === "touch" && !!this.closest("nx-window[embedded]");
+      if (!tapped) this.held(event);
+    });
     /* Enter and Space press a button by a click that counts no pointer press,
        which is what tells it apart from the click a pointer's press and
        release make over the button, the one `held()` has already answered. */
     this.button.addEventListener("click", (event) => {
-      if (event.detail === 0) this.openForKeys();
+      if (tapped || event.detail === 0) this.openForKeys();
     });
     this.button.addEventListener("keydown", (event) => {
       if (COLUMN_STEPS[event.key] === undefined) return;
@@ -91,6 +97,12 @@ class NxPopup extends HTMLElement {
     if (!this.button) return;
     this.label.textContent =
       this.choices.find((choice) => choice.value === this.value)?.label ?? "";
+    const label = this.getAttribute("aria-label");
+    if (label) {
+      this.button.setAttribute("aria-label", [label, this.label.textContent].filter(Boolean).join(", "));
+    } else {
+      this.button.removeAttribute("aria-label");
+    }
     this.button.disabled = this.choices.length < 2;
   }
 
@@ -107,22 +119,25 @@ class NxPopup extends HTMLElement {
     event.preventDefault();
     const list = this.raiseList();
 
-    const under = (/** @type {PointerEvent} */ pointer) => document
-      .elementFromPoint(pointer.clientX, pointer.clientY)
-      ?.closest(".popup-list nx-menu-item");
+    const under = (/** @type {PointerEvent} */ pointer) => {
+      const item = document.elementFromPoint(pointer.clientX, pointer.clientY)
+        ?.closest("nx-menu-item");
+      return item?.parentElement === list ? item : null;
+    };
     const follow = (/** @type {PointerEvent} */ pointer) => {
       const item = under(pointer);
       for (const each of list.children) each.toggleAttribute("lit", each === item);
     };
     const finish = (/** @type {PointerEvent} */ pointer) => {
       removeEventListener("pointermove", follow);
+      removeEventListener("pointerup", finish);
       removeEventListener("pointercancel", finish);
       const item = pointer.type === "pointerup" ? under(pointer) : null;
-      this.settle(list, item instanceof HTMLElement ? item : null);
+      this.settle(list, item);
     };
     addEventListener("pointermove", follow);
-    addEventListener("pointerup", finish, { once: true });
-    addEventListener("pointercancel", finish, { once: true });
+    addEventListener("pointerup", finish);
+    addEventListener("pointercancel", finish);
   }
 
   /**
@@ -194,9 +209,20 @@ class NxPopup extends HTMLElement {
     const list = document.createElement("div");
     list.className = "popup-list";
     list.setAttribute("role", "listbox");
+    if (this.closest("nx-window[embedded]")) {
+      list.setAttribute("data-nx-embedded", "");
+      this.placement = new AbortController();
+      const options = { signal: this.placement.signal, capture: true };
+      const place = () => this.place(list);
+      addEventListener("scroll", place, options);
+      addEventListener("resize", place, options);
+    }
+    const label = this.getAttribute("aria-label") || this.label.textContent;
+    if (label) list.setAttribute("aria-label", label);
     for (const choice of this.choices) {
       const item = document.createElement("nx-menu-item");
       item.setAttribute("role", "option");
+      item.tabIndex = -1;
       item.dataset.value = choice.value;
       item.textContent = choice.label;
       const chosen = choice.value === this.value;
@@ -218,6 +244,7 @@ class NxPopup extends HTMLElement {
    *   was, which changes nothing.
    */
   settle(list, item) {
+    this.placement?.abort();
     list.remove();
     this.button.setAttribute("aria-expanded", "false");
     if (item === null || item.dataset.value === this.value) return;

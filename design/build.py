@@ -50,8 +50,10 @@ FACE_KINDS = {".ttf": "font/ttf", ".otf": "font/otf"}
 #: beyond that the order is free.
 KIT_PARTS = (
     ("base", (), "the tokens, the reset and the two edges"),
+    ("viewport", (), "coordinates shared by windows and pop-up lists"),
     ("desk", (), "what the desk remembers, and the gestures"),
     ("keys", (), "the keyboard of a composite control: one stop for Tab, and arrows"),
+    ("frame", (), "the title bar and pane of a window in a document or on the desk"),
     ("window", (("nx-window", "NxWindow"),),
      "a frame that drags, resizes, closes and remembers"),
     ("menu", (("nx-menu", "NxMenu"), ("nx-menu-item", "NxMenuItem"),
@@ -76,6 +78,7 @@ KIT_PARTS = (
     ("field", (), "a text field, white, sunken and a line tall"),
     ("group", (), "a titled group, its name set into the groove round it"),
     ("list", (), "a selection list in NeXT's light gray, the chosen row white"),
+    ("table", (("nx-table", "NxTable"),), "a table with sortable columns"),
     ("browser", (), "a browser's titled columns and folder arrows, as the Open panel has them"),
     ("choices", (), "a row of raised cells, the chosen one white, and how the keyboard "
                     "and assistive technology choose among cells and rows"),
